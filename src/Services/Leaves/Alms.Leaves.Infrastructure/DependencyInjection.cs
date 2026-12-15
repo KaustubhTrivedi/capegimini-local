@@ -1,7 +1,10 @@
-using Alms.ServiceDefaults.Persistence;
-using Alms.SharedKernel;
-using Alms.Leaves.Domain.Entities;
+using Alms.Leaves.Application.Interfaces;
+using Alms.Leaves.Application.Options;
+using Alms.Leaves.Infrastructure.Clients;
 using Alms.Leaves.Infrastructure.Data;
+using Alms.Leaves.Infrastructure.Jobs;
+using Alms.Leaves.Infrastructure.Repositories;
+using Alms.ServiceDefaults.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,7 +23,17 @@ public static class DependencyInjection
         services.AddDbContext<LeavesDbContext>(options =>
             options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));
 
-        services.AddScoped<IRepository<LeaveRequest>>(sp => new EfRepository<LeaveRequest>(sp.GetRequiredService<LeavesDbContext>()));
+        services.AddScoped<ILeaveRequestRepository, LeaveRequestRepository>();
+        services.AddScoped<ILeaveBalanceRepository, LeaveBalanceRepository>();
+        services.AddServiceClient<IEmployeesClient, EmployeesClient>(configuration, "Employees");
+
+        var credit = new LeaveCreditOptions();
+        configuration.GetSection(LeaveCreditOptions.SectionName).Bind(credit);
+        services.AddSingleton(credit);
+
+        // Leaves:CreditJob:Enabled = false turns off the scheduled credit (POST /api/leaves/credits/run still works).
+        if (configuration.GetValue("Leaves:CreditJob:Enabled", true))
+            services.AddHostedService<MonthlyCreditJob>();
 
         services.AddHealthChecks().AddDbContextCheck<LeavesDbContext>("database");
 

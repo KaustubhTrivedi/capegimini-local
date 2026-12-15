@@ -40,6 +40,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Alms.Attendance.Tests/Alms.Attendance.Tests.csproj" />
+    <Project Path="tests/Alms.Leaves.Tests/Alms.Leaves.Tests.csproj" />
     <Project Path="tests/Alms.ServiceDefaults.Tests/Alms.ServiceDefaults.Tests.csproj" />
   </Folder>
 </Solution>
