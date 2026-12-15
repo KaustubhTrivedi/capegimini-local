@@ -14,6 +14,21 @@ A contributor needs a debugger, EF tools and Angular live reload without install
 
 The workspace reaches SQL Server by its Compose service name. The six .NET processes share the workspace network namespace, so their HTTP addresses use localhost. In the runtime stack, localhost would refer to the calling container. Compose supplies service DNS names there.
 
+```mermaid
+flowchart LR
+  subgraph dc["compose project alms-devcontainer"]
+    ws["workspace<br/>dotnet:10.0 + Node 24<br/>dev.sh: 5 services, gateway, ng serve"]
+    sql1[("sqlserver<br/>no host port")]
+    ws --> sql1
+  end
+  subgraph full["compose project alms"]
+    stack["web, gateway, 5 services"]
+    sql2[("sqlserver<br/>host 1433")]
+    stack --> sql2
+  end
+  vscode[VS Code on host] -->|"forwardPorts 4200, 5050, 5101-5105"| ws
+```
+
 ## Alternatives
 
 Maintaining a separate development stack would duplicate the SQL image, health check and storage configuration. Installing both SDKs on the host would break the original development constraint. Running every published container alongside its debug process would create two copies of each API and make it unclear which one handled a request.

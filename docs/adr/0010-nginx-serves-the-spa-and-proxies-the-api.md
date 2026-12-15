@@ -16,7 +16,7 @@ reach the API. If the app is on `http://localhost:4200` and the API on `http://l
 the browser treats them as different origins and blocks API calls unless the API sends CORS
 headers. The Authorization header with the JWT also triggers CORS preflight requests.
 
-Angular uses client-side routing. A browser refresh on `/leaves/my` asks the server for that path;
+Angular uses client-side routing. A browser refresh on `/leaves/mine` asks the server for that path;
 a plain static server returns 404.
 
 ## Options considered

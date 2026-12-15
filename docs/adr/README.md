@@ -36,6 +36,15 @@ The [decision log](../decision-log.md) follows the build in chronological order.
 
 Use the next unused number and a short lowercase filename. Link the evidence and explain any uncertainty about the original rationale. If a choice changes, add a new record and mark the previous one superseded with a link to its replacement. Keep the existing numbers stable.
 
+## Record status
+
+| Status | Meaning |
+| --- | --- |
+| Proposed | Under discussion. |
+| Accepted | The project adopted the decision. Check the consequences for deferred work. |
+| Superseded by NNNN | A newer record replaces this decision. Follow the link to its replacement. |
+| Deprecated | The decision no longer applies and has no replacement. |
+
 ## Template
 
 ```markdown
