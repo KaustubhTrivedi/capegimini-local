@@ -19,13 +19,15 @@ if ! git clone -- "$remote" "$wiki"; then
   exit 1
 fi
 
-# Only root Markdown pages are managed here. Keep attachments and subdirectories.
-for page in "$wiki"/*.md; do
-  if [[ ! -f "$root/docs/wiki/${page##*/}" || -L "$page" ]]; then
-    rm -f -- "$page"
+# Keep repository links usable on main. GitHub Wiki routes omit the file extension.
+for page in "${pages[@]}"; do
+  target="$wiki/${page##*/}"
+  if [[ -L "$target" || -d "$target" ]]; then
+    echo "Refusing to overwrite $target" >&2
+    exit 1
   fi
+  sed -E 's/\]\(([A-Za-z_-]+)\.md\)/](\1)/g' "$page" > "$target"
 done
-cp "${pages[@]}" "$wiki/"
 cd "$wiki"
 git add -A -- '*.md'
 if git diff --cached --quiet; then

@@ -54,5 +54,6 @@ the [architecture overview](architecture/overview.md), the [decision log](decisi
 
 ## Wiki
 
-The [GitHub wiki](https://github.com/KaustubhTrivedi/capegimini-local/wiki) is a navigable summary
-of these pages. Its source is in [wiki/](wiki/) and `scripts/publish-wiki.sh` publishes it.
+Open the [wiki home](wiki/Home.md) or [page list](wiki/_Sidebar.md). The Markdown files in this repository are the source of truth.
+
+To publish to the [GitHub Wiki](https://github.com/KaustubhTrivedi/capegimini-local/wiki), save a first **Home** page there once to initialize its Git repository. From a clean checkout of main, run `./scripts/publish-wiki.sh`. The script updates matching pages, preserves unrelated pages and attachments, and skips the push when nothing changed. Remove retired pages manually after checking their links.

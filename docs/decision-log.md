@@ -95,7 +95,7 @@ to forward `/api` to `localhost:5050`. SPA fallback with `try_files ... /index.h
 - `scripts/dev.sh` builds once and runs all six .NET processes and `ng serve` with prefixed logs;
   `.vscode/launch.json` has a compound "Backend (gateway + all services)" debug configuration.
 
-**D-12 OpenAPI everywhere, Scalar UI in Development only.** Each service exposes
+**D-12 OpenAPI and Scalar UI in Development only.** Each service exposes
 `/openapi/v1.json` and `/scalar/v1` when `ASPNETCORE_ENVIRONMENT=Development`. Through compose the
 services are not published to the host, so the docs are reachable in the devcontainer
 (ports 5101 to 5105).

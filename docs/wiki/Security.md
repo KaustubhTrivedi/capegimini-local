@@ -16,4 +16,4 @@ Personal actions require an `employeeId` claim. A `Manager` role label alone gra
 
 Background jobs use five-minute System tokens. The browser keeps the user token in `localStorage`. A stolen token can remain usable until expiry and role edits do not revoke issued tokens. The shared signing key also lets every holder mint tokens. Keep the published development defaults off exposed systems.
 
-See [security details](https://github.com/KaustubhTrivedi/capegimini-local/blob/main/docs/architecture/security.md) and the [roadmap](Roadmap) for revocation, refresh, asymmetric signing and cookie storage.
+See [security details](https://github.com/KaustubhTrivedi/capegimini-local/blob/main/docs/architecture/security.md) and the [roadmap](Roadmap.md) for revocation, refresh, asymmetric signing and cookie storage.

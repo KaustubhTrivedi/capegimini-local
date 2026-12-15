@@ -12,4 +12,4 @@ ALMS is a local training implementation. The following gaps affect policy, secur
 | Azure | Plan deployment, secret storage, networking and migration operations. Compose covers local use |
 | Attendance browser checks | Exercise create, edit, delete, approvals and project reports with employee, manager and Admin logins |
 
-See [How It Was Built](How-It-Was-Built) for the checks already recorded.
+See [How It Was Built](How-It-Was-Built.md) for the checks already recorded.

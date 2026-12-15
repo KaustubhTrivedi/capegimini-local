@@ -22,4 +22,4 @@ Each API has four projects. Api controllers handle HTTP, Application coordinates
 
 `/api/leaves` stores leave requests, balances and a monthly credit ledger. It calls Employees for reporting lines and grades. `/check` answers Attendance with a boolean so the caller needs no leave reason.
 
-See the [service inventory](https://github.com/KaustubhTrivedi/capegimini-local/blob/main/docs/architecture/services.md), [Attendance rules](https://github.com/KaustubhTrivedi/capegimini-local/blob/main/docs/attendance.md), [Leaves rules](https://github.com/KaustubhTrivedi/capegimini-local/blob/main/docs/leaves.md) and [API index](API).
+See the [service inventory](https://github.com/KaustubhTrivedi/capegimini-local/blob/main/docs/architecture/services.md), [Attendance rules](https://github.com/KaustubhTrivedi/capegimini-local/blob/main/docs/attendance.md), [Leaves rules](https://github.com/KaustubhTrivedi/capegimini-local/blob/main/docs/leaves.md) and [API index](API.md).

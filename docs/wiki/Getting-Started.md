@@ -18,6 +18,6 @@ Install Dev Containers and choose **Dev Containers: Reopen in Container**. The w
 
 ## First login
 
-On an empty Identity database the local defaults are `admin` and `Admin_Pa55word`. Compose overrides are `SEED_ADMIN_USERNAME` and `SEED_ADMIN_PASSWORD`. Keep these development credentials local. Create a linked employee login and a project assignment using the [User Guide](User-Guide) before trying personal attendance.
+On an empty Identity database the local defaults are `admin` and `Admin_Pa55word`. Compose overrides are `SEED_ADMIN_USERNAME` and `SEED_ADMIN_PASSWORD`. Keep these development credentials local. Create a linked employee login and a project assignment using the [User Guide](User-Guide.md) before trying personal attendance.
 
 Read the [setup guide](https://github.com/KaustubhTrivedi/capegimini-local/blob/main/docs/guides/getting-started.md) and [devcontainer guide](https://github.com/KaustubhTrivedi/capegimini-local/blob/main/docs/guides/devcontainer.md) for more detail.

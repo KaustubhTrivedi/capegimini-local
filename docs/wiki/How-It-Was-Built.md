@@ -15,4 +15,4 @@ The [decision log](https://github.com/KaustubhTrivedi/capegimini-local/blob/main
 
 ## Evidence and limits
 
-The log reports gateway checks and a 26-step integrated scenario covering permissions, reports, automatic approval, repeat credit runs and leave deductions. It records browser checks for Leaves only. Attendance still needs a browser pass. See [Design Decisions](Design-Decisions) for the rationale and [Roadmap](Roadmap) for the gaps.
+The log reports gateway checks and a 26-step integrated scenario covering permissions, reports, automatic approval, repeat credit runs and leave deductions. It records browser checks for Leaves only. Attendance still needs a browser pass. See [Design Decisions](Design-Decisions.md) for the rationale and [Roadmap](Roadmap.md) for the gaps.

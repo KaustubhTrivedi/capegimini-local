@@ -14,8 +14,31 @@ Docker Compose runs the stack. EF Core creates each schema from migrations. JWTs
 
 ## Where to start
 
-- **Developer** — [Run the stack](Getting-Started), follow an [API request](Architecture), then [make a change](Development).
-- **Trainer or reviewer** — Read [how the team built ALMS](How-It-Was-Built), compare the [design decisions](Design-Decisions) with the [security rules](Security) and check the [remaining work](Roadmap).
-- **End user** — Follow the [role guide](User-Guide). If a request stays pending, check [Troubleshooting](Troubleshooting).
+- **Developer** — [Run the stack](Getting-Started.md), follow an [API request](Architecture.md), then [make a change](Development.md).
+- **Trainer or reviewer** — Read [how the team built ALMS](How-It-Was-Built.md), compare the [design decisions](Design-Decisions.md) with the [security rules](Security.md) and check the [remaining work](Roadmap.md).
+- **End user** — Follow the [role guide](User-Guide.md). If a request stays pending, check [Troubleshooting](Troubleshooting.md).
 
 See the [repository documentation index](https://github.com/KaustubhTrivedi/capegimini-local/blob/main/docs/README.md) for detailed guides and reference material.
+
+## All pages
+
+- [Getting Started](Getting-Started.md)
+- [User Guide](User-Guide.md)
+- [Troubleshooting](Troubleshooting.md)
+- [Glossary](Glossary.md)
+
+**System**
+
+- [Architecture](Architecture.md)
+- [Services](Services.md)
+- [API](API.md)
+- [Data Model](Data-Model.md)
+- [Security](Security.md)
+
+**Engineering**
+
+- [Development](Development.md)
+- [Verification](Verification.md)
+- [Design Decisions](Design-Decisions.md)
+- [How It Was Built](How-It-Was-Built.md)
+- [Roadmap](Roadmap.md)

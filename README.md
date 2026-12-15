@@ -58,7 +58,7 @@ Start at the [documentation index](docs/README.md). The most useful entry points
 - [User guide](docs/user-guide/README.md)
 - [Troubleshooting](docs/guides/troubleshooting.md)
 
-The same material is summarised in the [project wiki](https://github.com/KaustubhTrivedi/capegimini-local/wiki).
+The same material is summarised in the [project wiki](docs/wiki/Home.md).
 
 ## Repository layout
 
