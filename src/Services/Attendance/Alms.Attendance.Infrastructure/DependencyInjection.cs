@@ -1,7 +1,7 @@
 using Alms.ServiceDefaults.Persistence;
 using Alms.SharedKernel;
-using Alms.Attendance.Domain;
-using Alms.Attendance.Infrastructure.Persistence;
+using Alms.Attendance.Domain.Entities;
+using Alms.Attendance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

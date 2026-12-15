@@ -1,35 +1,34 @@
-using Alms.Identity.Application.UserAccounts;
-using Alms.ServiceDefaults;
+using Alms.Auth;
+using Alms.Identity.Application.DTOs;
+using Alms.Identity.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.IdentityModel.JsonWebTokens;
-using Microsoft.IdentityModel.Tokens;
 
 namespace Alms.Identity.Api.Controllers;
 
 [ApiController]
 [Route("api/auth/login")]
-public sealed class LoginController(UserAccountService users, JwtSettings jwt) : ControllerBase
+public sealed class LoginController(IUserAccountService users, JwtTokenFactory tokens) : ControllerBase
 {
+    private static readonly TimeSpan Lifetime = TimeSpan.FromHours(8);
+
     [HttpPost, AllowAnonymous]
-    public async Task<IActionResult> Login(LoginRequest request, CancellationToken ct)
+    public async Task<ActionResult<LoginResponse>> Login(LoginRequest request, CancellationToken ct)
     {
         var user = await users.AuthenticateAsync(request, ct);
         if (user is null)
-            return Problem(statusCode: 401, detail: "The username or password is incorrect.");
+            return Problem(statusCode: StatusCodes.Status401Unauthorized, detail: "The username or password is incorrect.");
 
-        var expiresAt = DateTime.UtcNow.AddHours(8);
-        var accessToken = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+        var claims = new Dictionary<string, object>
         {
-            Issuer = jwt.Issuer,
-            Audience = jwt.Audience,
-            Expires = expiresAt,
-            SigningCredentials = new SigningCredentials(jwt.Key, SecurityAlgorithms.HmacSha256),
-            Claims = new Dictionary<string, object>
-            {
-                ["sub"] = user.Id.ToString(), ["name"] = user.UserName, ["role"] = user.Role
-            }
-        });
-        return Ok(new { accessToken, expiresAt, user });
+            [AlmsClaims.Subject] = user.Id.ToString(),
+            [AlmsClaims.Name] = user.UserName,
+            [AlmsClaims.Role] = user.Role,
+        };
+        if (user.EmployeeId is { } employeeId)
+            claims[AlmsClaims.EmployeeId] = employeeId.ToString();
+
+        var token = tokens.Create(claims, Lifetime);
+        return new LoginResponse(token.AccessToken, token.ExpiresAt, user);
     }
 }

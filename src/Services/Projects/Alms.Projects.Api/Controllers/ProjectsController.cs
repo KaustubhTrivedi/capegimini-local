@@ -1,11 +1,14 @@
-using Alms.Projects.Application.Projects;
+using Alms.Auth;
+using Alms.Projects.Application.DTOs;
+using Alms.Projects.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Alms.Projects.Api.Controllers;
 
 [ApiController]
 [Route("api/projects")]
-public sealed class ProjectsController(ProjectService service) : ControllerBase
+public sealed class ProjectsController(IProjectService service) : ControllerBase
 {
     [HttpGet]
     public Task<IReadOnlyList<ProjectDto>> List(CancellationToken ct) => service.ListAsync(ct);
@@ -13,7 +16,7 @@ public sealed class ProjectsController(ProjectService service) : ControllerBase
     [HttpGet("{id:guid}")]
     public Task<ProjectDto> Get(Guid id, CancellationToken ct) => service.GetAsync(id, ct);
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
+    [Authorize(Roles = Roles.Admin)]
     [HttpPost]
     public async Task<ActionResult<ProjectDto>> Create(CreateProjectRequest request, CancellationToken ct)
     {
@@ -21,12 +24,12 @@ public sealed class ProjectsController(ProjectService service) : ControllerBase
         return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
+    [Authorize(Roles = Roles.Admin)]
     [HttpPut("{id:guid}")]
-    public Task<ProjectDto> Update(Guid id, CreateProjectRequest request, CancellationToken ct)
+    public Task<ProjectDto> Update(Guid id, UpdateProjectRequest request, CancellationToken ct)
         => service.UpdateAsync(id, request, ct);
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
+    [Authorize(Roles = Roles.Admin)]
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {

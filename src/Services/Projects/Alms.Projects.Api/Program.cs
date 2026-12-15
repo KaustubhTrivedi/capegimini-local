@@ -1,7 +1,7 @@
 using Alms.ServiceDefaults;
 using Alms.Projects.Application;
 using Alms.Projects.Infrastructure;
-using Alms.Projects.Infrastructure.Persistence;
+using Alms.Projects.Infrastructure.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 

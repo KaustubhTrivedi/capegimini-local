@@ -1,4 +1,4 @@
-using Alms.ServiceDefaults;
+using Alms.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 

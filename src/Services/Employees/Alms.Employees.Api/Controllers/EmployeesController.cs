@@ -1,11 +1,14 @@
-using Alms.Employees.Application.Employees;
+using Alms.Auth;
+using Alms.Employees.Application.DTOs;
+using Alms.Employees.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Alms.Employees.Api.Controllers;
 
 [ApiController]
 [Route("api/employees")]
-public sealed class EmployeesController(EmployeeService service) : ControllerBase
+public sealed class EmployeesController(IEmployeeService service) : ControllerBase
 {
     [HttpGet]
     public Task<IReadOnlyList<EmployeeDto>> List(CancellationToken ct) => service.ListAsync(ct);
@@ -13,7 +16,7 @@ public sealed class EmployeesController(EmployeeService service) : ControllerBas
     [HttpGet("{id:guid}")]
     public Task<EmployeeDto> Get(Guid id, CancellationToken ct) => service.GetAsync(id, ct);
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
+    [Authorize(Roles = Roles.Admin)]
     [HttpPost]
     public async Task<ActionResult<EmployeeDto>> Create(CreateEmployeeRequest request, CancellationToken ct)
     {
@@ -21,12 +24,12 @@ public sealed class EmployeesController(EmployeeService service) : ControllerBas
         return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
+    [Authorize(Roles = Roles.Admin)]
     [HttpPut("{id:guid}")]
-    public Task<EmployeeDto> Update(Guid id, CreateEmployeeRequest request, CancellationToken ct)
+    public Task<EmployeeDto> Update(Guid id, UpdateEmployeeRequest request, CancellationToken ct)
         => service.UpdateAsync(id, request, ct);
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
+    [Authorize(Roles = Roles.Admin)]
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {

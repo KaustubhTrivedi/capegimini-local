@@ -1,7 +1,7 @@
 using Alms.ServiceDefaults;
 using Alms.Attendance.Application;
 using Alms.Attendance.Infrastructure;
-using Alms.Attendance.Infrastructure.Persistence;
+using Alms.Attendance.Infrastructure.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 

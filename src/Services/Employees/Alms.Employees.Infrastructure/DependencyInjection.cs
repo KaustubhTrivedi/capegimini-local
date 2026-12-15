@@ -1,7 +1,7 @@
 using Alms.ServiceDefaults.Persistence;
 using Alms.SharedKernel;
-using Alms.Employees.Domain;
-using Alms.Employees.Infrastructure.Persistence;
+using Alms.Employees.Domain.Entities;
+using Alms.Employees.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

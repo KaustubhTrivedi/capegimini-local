@@ -1,7 +1,7 @@
 using Alms.ServiceDefaults.Persistence;
 using Alms.SharedKernel;
-using Alms.Identity.Domain;
-using Alms.Identity.Infrastructure.Persistence;
+using Alms.Identity.Domain.Entities;
+using Alms.Identity.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,6 +21,7 @@ public static class DependencyInjection
             options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));
 
         services.AddScoped<IRepository<UserAccount>>(sp => new EfRepository<UserAccount>(sp.GetRequiredService<IdentityDbContext>()));
+        services.AddScoped<AdminSeeder>();
 
         services.AddHealthChecks().AddDbContextCheck<IdentityDbContext>("database");
 

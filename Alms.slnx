@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Alms.Auth/Alms.Auth.csproj" />
     <Project Path="src/BuildingBlocks/Alms.ServiceDefaults/Alms.ServiceDefaults.csproj" />
     <Project Path="src/BuildingBlocks/Alms.SharedKernel/Alms.SharedKernel.csproj" />
   </Folder>

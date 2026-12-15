@@ -62,13 +62,18 @@ frontend/                        Angular 22 app (+ Dockerfile, nginx.conf, proxy
 src/
   BuildingBlocks/
     Alms.SharedKernel/           Entity, IRepository<T>, domain exceptions (no dependencies)
+    Alms.Auth/                   JWT validation + token minting, Roles, AlmsClaims (no EF Core)
     Alms.ServiceDefaults/        ProblemDetails error handler, health, OpenAPI, migrations, EfRepository
   Gateway/Alms.Gateway/          YARP: /api/{auth|employees|projects|attendance|leaves}/** -> service
   Services/<Name>/
-    Alms.<Name>.Domain/          entities and business rules
-    Alms.<Name>.Application/     use cases, DTOs (depends on Domain)
-    Alms.<Name>.Infrastructure/  EF Core DbContext, configurations, Migrations/
-    Alms.<Name>.Api/             controllers, Program.cs
+    Alms.<Name>.Domain/          Entities/        entity classes and business rules
+    Alms.<Name>.Application/     DTOs/            one request/response record per file
+                                 Interfaces/      I<X>Service, repository and client interfaces
+                                 Services/        implementations, registered in DependencyInjection.cs
+    Alms.<Name>.Infrastructure/  Data/            DbContext, Configurations/, Migrations/
+                                 Repositories/    service-specific repositories (EfRepository<T> covers the rest)
+                                 Clients/         typed HTTP clients for other services
+    Alms.<Name>.Api/             Controllers/     depend on Application interfaces only
 ```
 
 Services and their databases:
@@ -91,7 +96,7 @@ Run inside the devcontainer (connection strings are already set as environment v
 dotnet ef migrations add <Name> \
   -p src/Services/Leaves/Alms.Leaves.Infrastructure \
   -s src/Services/Leaves/Alms.Leaves.Api \
-  -o Persistence/Migrations
+  -o Data/Migrations
 ```
 
 Migrations apply automatically on service start when `Database:MigrateOnStartup` is `true`

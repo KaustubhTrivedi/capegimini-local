@@ -1,7 +1,9 @@
 using Alms.ServiceDefaults.Persistence;
 using Alms.SharedKernel;
-using Alms.Projects.Domain;
-using Alms.Projects.Infrastructure.Persistence;
+using Alms.Projects.Domain.Entities;
+using Alms.Projects.Application.Interfaces;
+using Alms.Projects.Infrastructure.Data;
+using Alms.Projects.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,6 +23,7 @@ public static class DependencyInjection
             options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));
 
         services.AddScoped<IRepository<Project>>(sp => new EfRepository<Project>(sp.GetRequiredService<ProjectsDbContext>()));
+        services.AddScoped<IAssignmentRepository, AssignmentRepository>();
 
         services.AddHealthChecks().AddDbContextCheck<ProjectsDbContext>("database");
 

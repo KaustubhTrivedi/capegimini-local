@@ -1,7 +1,7 @@
 using Alms.ServiceDefaults;
 using Alms.Leaves.Application;
 using Alms.Leaves.Infrastructure;
-using Alms.Leaves.Infrastructure.Persistence;
+using Alms.Leaves.Infrastructure.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 

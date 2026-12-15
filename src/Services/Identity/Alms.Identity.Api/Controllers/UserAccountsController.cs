@@ -1,12 +1,15 @@
-using Alms.Identity.Application.UserAccounts;
+using Alms.Auth;
+using Alms.Identity.Application.DTOs;
+using Alms.Identity.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Alms.Identity.Api.Controllers;
 
-[Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
+[Authorize(Roles = Roles.Admin)]
 [ApiController]
 [Route("api/auth/users")]
-public sealed class UserAccountsController(UserAccountService service) : ControllerBase
+public sealed class UserAccountsController(IUserAccountService service) : ControllerBase
 {
     [HttpGet]
     public Task<IReadOnlyList<UserAccountDto>> List(CancellationToken ct) => service.ListAsync(ct);
