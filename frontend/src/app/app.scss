@@ -12,3 +12,16 @@
   margin: 0 auto;
   padding: 2rem 1.5rem;
 }
+.topbar,
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  color: white;
+}
+nav a {
+  color: white;
+  text-underline-offset: 4px;
+}

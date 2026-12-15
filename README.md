@@ -81,8 +81,7 @@ Services and their databases:
 | Attendance | `/api/attendance/**`  | `alms_attendance` |
 | Leaves     | `/api/leaves/**`      | `alms_leaves`     |
 
-Every service also answers `GET /api/<route>/health` through the gateway. The Angular home page
-shows these.
+Every service also answers `GET /api/<route>/health` through the gateway. The public Angular status page at `/status` shows these.
 
 ## Code-first migrations
 
@@ -110,8 +109,47 @@ interceptor sends 5xx and network failures to the common error page (`/error`).
 Copy `.env.example` to `.env` to change the SA password or host ports. SQL Server runs as
 `linux/amd64` (no ARM image exists); on Apple Silicon it runs through Rosetta.
 
-## Not built yet
+## Login and administration
 
-The services hold placeholder entities and list/get/create endpoints only. JWT login (Identity),
-gateway authorization, and the business rules from the case study (attendance auto-approval,
-monthly leave credit, manager approvals) still need to be built.
+Open http://localhost:4200 and sign in with `admin` / `Admin_Pa55word` on a fresh development database.
+Identity creates this administrator only when the user table is empty. Changing the seed settings
+does not reset an existing password. Accounts from the original skeleton have no password hash
+and cannot sign in until an administrator sets a password. If that is the only data in a disposable
+training instance, start with a fresh Compose project to get a seeded administrator.
+
+Set `SEED_ADMIN_USERNAME`, `SEED_ADMIN_PASSWORD`, `JWT_SIGNING_KEY` (at least 32 UTF-8 bytes),
+`JWT_ISSUER` and `JWT_AUDIENCE` in `.env` for Compose. Use the same JWT settings across the gateway
+and services. The checked-in defaults are for local development only. Replace them before exposing
+the stack. The client stores the bearer token in localStorage. Tokens expire after eight hours.
+Logout clears the local session. Password changes, deletions and role changes do not revoke issued
+tokens, so sign in again to pick up a new role.
+
+Admins land on Employees and can manage logins, projects and project assignments. Managers and
+Employees land on a home page and can read employees, projects and assignments. Attendance and
+leave workflows, including approvals and monthly leave credits, are still pending.
+
+| Endpoint | Methods | Access |
+| --- | --- | --- |
+| `/api/auth/login` | POST with `userName` and `password` | Public |
+| `/health`, `/api/{service}/health` | GET | Public |
+| `/api/auth/users`, `/api/auth/users/{id}` | GET list or one, POST collection, PUT or DELETE one | Admin |
+| `/api/employees`, `/api/projects` | GET list, POST create | Signed-in reads, Admin writes |
+| `/api/employees/{id}`, `/api/projects/{id}` | GET, PUT, DELETE | Signed-in reads, Admin writes |
+| `/api/projects/{id}/assignments` | GET, POST with `employeeId` | Signed-in reads, Admin writes |
+| `/api/projects/{id}/assignments/{employeeId}` | DELETE | Admin |
+| `/api/projects/assignments?employeeId={id}` | GET | Signed-in users |
+
+Login returns `accessToken`, `expiresAt` and `user`. Send `Authorization: Bearer <accessToken>` on
+protected requests. Create a login with `userName`, `email`, `role`, `password` and optional
+`employeeId`. Each employee can have one login. PUT replaces email, role and employee link,
+and accepts an optional password reset. Usernames are fixed.
+
+### Partial saves
+
+The employee form saves the employee first, then writes the linked login to Identity. The two
+requests have no shared transaction. If the second fails, edit the existing employee and retry
+the login details. The table shows “No login” for unlinked employees. Deleting through the UI
+removes assignments, then the login, then the employee. A failed step may leave earlier changes
+in place. Reload and check remaining records before retrying. Direct API callers must handle
+this cleanup themselves. Services do not check employee IDs across databases. Deleting a project
+cascades to its assignments in the Projects database.

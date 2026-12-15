@@ -1,0 +1,82 @@
+<h1>Employees</h1>
+<form [formGroup]="form" (ngSubmit)="save()">
+  <h2>{{ selected() ? 'Edit employee' : 'Add employee' }}</h2>
+  <fieldset [disabled]="busy()">
+    <label>Employee code<input formControlName="employeeCode" maxlength="20" /></label>
+    <label>First name<input formControlName="firstName" maxlength="100" /></label>
+    <label>Last name<input formControlName="lastName" maxlength="100" /></label>
+    <label>Email<input type="email" formControlName="email" maxlength="256" /></label>
+    <label>Grade<input formControlName="grade" maxlength="10" /></label>
+    <label
+      >Manager<select formControlName="managerId">
+        <option value="">None</option>
+        @for (row of rows(); track row.id) {
+          @if (row.id !== selected()?.id) {
+            <option [value]="row.id">
+              {{ row.firstName }} {{ row.lastName }} · {{ row.employeeCode }}
+            </option>
+          }
+        }
+      </select></label
+    >
+    <label
+      >Username<input
+        formControlName="userName"
+        autocomplete="off"
+        maxlength="100"
+        [readOnly]="!!account(selected()?.id)"
+    /></label>
+    <label
+      >Role<select formControlName="role">
+        <option>Employee</option>
+        <option>Manager</option>
+        <option>Admin</option>
+      </select></label
+    >
+    <label
+      >{{ account(selected()?.id) ? 'New password (optional)' : 'Initial password'
+      }}<input type="password" formControlName="password" autocomplete="new-password"
+    /></label>
+  </fieldset>
+  @if (warning()) {
+    <p role="alert">{{ warning() }}</p>
+  }
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+  <button class="primary" [disabled]="busy()">Save employee</button>
+  @if (selected()) {
+    <button type="button" [disabled]="busy()" (click)="edit(null)">Cancel</button>
+  }
+</form>
+<div class="table">
+  <table>
+    <thead>
+      <tr>
+        <th>Code</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.id) {
+        <tr>
+          <td>{{ row.employeeCode }}</td>
+          <td>{{ row.firstName }} {{ row.lastName }}</td>
+          <td>{{ row.email }}</td>
+          <td>{{ account(row.id)?.role ?? 'No login' }}</td>
+          <td>
+            <button [disabled]="busy()" (click)="edit(row)">Edit</button
+            ><button class="danger" [disabled]="busy()" (click)="remove(row)">Delete</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5">{{ busy() ? 'Loading…' : 'No employees yet.' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

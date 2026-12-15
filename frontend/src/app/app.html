@@ -1,6 +1,18 @@
 <header class="topbar">
   <a routerLink="/" class="brand">Attendance &amp; Leave Management</a>
+  <nav>
+    @if (auth.admin()) {
+      <a routerLink="/employees">Employees</a>
+      <a routerLink="/projects">Projects</a>
+      <a routerLink="/assignments">Assignments</a>
+    }
+    <a routerLink="/status">Status</a>
+    @if (auth.user(); as user) {
+      <span>{{ user.userName }} · {{ user.role }}</span>
+      <button (click)="auth.logout()">Log out</button>
+    } @else {
+      <a routerLink="/login">Log in</a>
+    }
+  </nav>
 </header>
-<main class="content">
-  <router-outlet />
-</main>
+<main class="content"><router-outlet /></main>
