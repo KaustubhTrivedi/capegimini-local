@@ -1,7 +1,10 @@
+using Alms.Attendance.Application.Interfaces;
+using Alms.Attendance.Domain.Entities;
+using Alms.Attendance.Infrastructure.Clients;
+using Alms.Attendance.Infrastructure.Data;
+using Alms.ServiceDefaults.Http;
 using Alms.ServiceDefaults.Persistence;
 using Alms.SharedKernel;
-using Alms.Attendance.Domain.Entities;
-using Alms.Attendance.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,6 +24,10 @@ public static class DependencyInjection
             options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));
 
         services.AddScoped<IRepository<AttendanceEntry>>(sp => new EfRepository<AttendanceEntry>(sp.GetRequiredService<AttendanceDbContext>()));
+
+        services.AddServiceClient<IProjectsClient, ProjectsClient>(configuration, "Projects");
+        services.AddServiceClient<IEmployeesClient, EmployeesClient>(configuration, "Employees");
+        services.AddServiceClient<ILeavesClient, LeavesClient>(configuration, "Leaves");
 
         services.AddHealthChecks().AddDbContextCheck<AttendanceDbContext>("database");
 
