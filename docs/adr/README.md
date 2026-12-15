@@ -26,9 +26,9 @@ The [decision log](../decision-log.md) follows the build in chronological order.
 | [0020](0020-managers-as-a-relationship-and-a-system-role.md) | Managers as a relationship and a System role | 23 |
 | [0021](0021-deferred-security-work-and-development-secrets.md) | Deferred security work and development secrets | 25–26 |
 | [0022](0022-problemdetails-and-the-common-error-page.md) | ProblemDetails and the common error page | 27 |
-| [0023](0023-creating-employees-and-logins-from-the-browser.md) | Creating employees and logins from the browser | 28–30 |
-| [0024](0024-attendance-auto-approval.md) | Attendance auto-approval | 31, 34 |
-| [0025](0025-leave-rules-and-monthly-credit.md) | Leave rules and monthly credit | 32–34 |
+| [0023](0023-creating-employees-and-logins-from-the-browser.md) | Creating employees and logins from the browser | 28–29 |
+| [0024](0024-attendance-auto-approval.md) | Attendance auto-approval | 30–31, 34 |
+| [0025](0025-leave-rules-and-monthly-credit.md) | Leave rules and monthly credit | 32–33 |
 | [0026](0026-angular-frontend-structure.md) | Angular frontend structure | 35–37 |
 | [0027](0027-testing-and-end-to-end-verification.md) | Testing and end-to-end verification | 38–39 |
 
