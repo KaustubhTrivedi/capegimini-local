@@ -13,7 +13,7 @@ builder.Services.AddControllers();
 var app = builder.Build();
 
 app.MapServiceDefaults(routePrefix: "projects");
-app.MapControllers();
+app.MapControllers().RequireAuthorization();
 
 await app.MigrateDatabaseAsync<ProjectsDbContext>();
 await app.RunAsync();

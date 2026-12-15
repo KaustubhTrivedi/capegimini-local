@@ -13,7 +13,7 @@ builder.Services.AddControllers();
 var app = builder.Build();
 
 app.MapServiceDefaults(routePrefix: "leaves");
-app.MapControllers();
+app.MapControllers().RequireAuthorization();
 
 await app.MigrateDatabaseAsync<LeavesDbContext>();
 await app.RunAsync();

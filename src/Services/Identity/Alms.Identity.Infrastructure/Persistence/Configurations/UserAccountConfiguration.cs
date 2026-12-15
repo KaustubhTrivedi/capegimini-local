@@ -15,6 +15,7 @@ internal sealed class UserAccountConfiguration : IEntityTypeConfiguration<UserAc
         builder.Property(x => x.Email).HasMaxLength(256).IsRequired();
         builder.Property(x => x.Role).HasMaxLength(50).IsRequired();
         builder.HasIndex(x => x.UserName).IsUnique();
+        builder.HasIndex(x => x.EmployeeId).IsUnique();
         builder.HasIndex(x => x.Email).IsUnique();
     }
 }

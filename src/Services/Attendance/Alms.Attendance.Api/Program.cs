@@ -13,7 +13,7 @@ builder.Services.AddControllers();
 var app = builder.Build();
 
 app.MapServiceDefaults(routePrefix: "attendance");
-app.MapControllers();
+app.MapControllers().RequireAuthorization();
 
 await app.MigrateDatabaseAsync<AttendanceDbContext>();
 await app.RunAsync();

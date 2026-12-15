@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <ItemGroup>
+    <ProjectReference Include="../../BuildingBlocks/Alms.ServiceDefaults/Alms.ServiceDefaults.csproj" />
     <PackageReference Include="Yarp.ReverseProxy" />
   </ItemGroup>
 </Project>

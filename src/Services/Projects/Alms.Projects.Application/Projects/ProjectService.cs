@@ -27,4 +27,19 @@ public sealed class ProjectService(IRepository<Project> repository)
     }
 
     private static ProjectDto ToDto(Project entity) => new(entity.Id, entity.Code, entity.Name, entity.StartDate);
+
+    public async Task<ProjectDto> UpdateAsync(Guid id, CreateProjectRequest request, CancellationToken ct)
+    {
+        var entity = await repository.GetByIdAsync(id, ct) ?? throw new NotFoundException(nameof(Project), id);
+        entity.Update(request.Code, request.Name, request.StartDate);
+        await repository.SaveChangesAsync(ct);
+        return ToDto(entity);
+    }
+
+    public async Task DeleteAsync(Guid id, CancellationToken ct)
+    {
+        var entity = await repository.GetByIdAsync(id, ct) ?? throw new NotFoundException(nameof(Project), id);
+        repository.Remove(entity);
+        await repository.SaveChangesAsync(ct);
+    }
 }

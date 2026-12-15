@@ -13,7 +13,7 @@ builder.Services.AddControllers();
 var app = builder.Build();
 
 app.MapServiceDefaults(routePrefix: "employees");
-app.MapControllers();
+app.MapControllers().RequireAuthorization();
 
 await app.MigrateDatabaseAsync<EmployeesDbContext>();
 await app.RunAsync();

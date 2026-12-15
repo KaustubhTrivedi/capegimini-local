@@ -19,6 +19,8 @@ internal sealed class GlobalExceptionHandler(
         var (status, title, detail) = exception switch
         {
             NotFoundException e => (StatusCodes.Status404NotFound, "Not found", e.Message),
+            Microsoft.EntityFrameworkCore.DbUpdateException { InnerException: Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 } }
+                => (400, "Duplicate entry", "That code, email, username or assignment is already in use."),
             DomainException e => (StatusCodes.Status400BadRequest, "Invalid request", e.Message),
             _ => (StatusCodes.Status500InternalServerError, "Something went wrong",
                   "An unexpected error occurred. Please try again later."),

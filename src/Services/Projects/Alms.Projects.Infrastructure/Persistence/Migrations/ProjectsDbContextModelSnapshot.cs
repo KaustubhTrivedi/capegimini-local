@@ -47,6 +47,30 @@ namespace Alms.Projects.Infrastructure.Persistence.Migrations
 
                     b.ToTable("Projects", (string)null);
                 });
+
+            modelBuilder.Entity("Alms.Projects.Domain.ProjectAssignment", b =>
+                {
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("ProjectId", "EmployeeId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.ToTable("Assignments");
+                });
+
+            modelBuilder.Entity("Alms.Projects.Domain.ProjectAssignment", b =>
+                {
+                    b.HasOne("Alms.Projects.Domain.Project", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
 #pragma warning restore 612, 618
         }
     }

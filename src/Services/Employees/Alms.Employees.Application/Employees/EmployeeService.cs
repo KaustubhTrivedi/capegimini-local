@@ -27,4 +27,19 @@ public sealed class EmployeeService(IRepository<Employee> repository)
     }
 
     private static EmployeeDto ToDto(Employee entity) => new(entity.Id, entity.EmployeeCode, entity.FirstName, entity.LastName, entity.Email, entity.Grade, entity.ManagerId);
+
+    public async Task<EmployeeDto> UpdateAsync(Guid id, CreateEmployeeRequest request, CancellationToken ct)
+    {
+        var entity = await repository.GetByIdAsync(id, ct) ?? throw new NotFoundException(nameof(Employee), id);
+        entity.Update(request.EmployeeCode, request.FirstName, request.LastName, request.Email, request.Grade, request.ManagerId);
+        await repository.SaveChangesAsync(ct);
+        return ToDto(entity);
+    }
+
+    public async Task DeleteAsync(Guid id, CancellationToken ct)
+    {
+        var entity = await repository.GetByIdAsync(id, ct) ?? throw new NotFoundException(nameof(Employee), id);
+        repository.Remove(entity);
+        await repository.SaveChangesAsync(ct);
+    }
 }

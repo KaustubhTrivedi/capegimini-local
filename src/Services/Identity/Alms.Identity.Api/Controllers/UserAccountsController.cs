@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Alms.Identity.Api.Controllers;
 
+[Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
 [ApiController]
 [Route("api/auth/users")]
 public sealed class UserAccountsController(UserAccountService service) : ControllerBase
@@ -18,5 +19,16 @@ public sealed class UserAccountsController(UserAccountService service) : Control
     {
         var created = await service.CreateAsync(request, ct);
         return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
+    }
+
+    [HttpPut("{id:guid}")]
+    public Task<UserAccountDto> Update(Guid id, UpdateUserAccountRequest request, CancellationToken ct)
+        => service.UpdateAsync(id, request, ct);
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
+    {
+        await service.DeleteAsync(id, ct);
+        return NoContent();
     }
 }
