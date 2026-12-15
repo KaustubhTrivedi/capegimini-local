@@ -38,4 +38,7 @@
     <Project Path="src/Services/Leaves/Alms.Leaves.Domain/Alms.Leaves.Domain.csproj" />
     <Project Path="src/Services/Leaves/Alms.Leaves.Infrastructure/Alms.Leaves.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Alms.ServiceDefaults.Tests/Alms.ServiceDefaults.Tests.csproj" />
+  </Folder>
 </Solution>

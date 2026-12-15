@@ -10,6 +10,14 @@ x-jwt: &jwt
   Jwt__Issuer: "${JWT_ISSUER:-alms-identity}"
   Jwt__Audience: "${JWT_AUDIENCE:-alms-api}"
 
+# Base addresses for service-to-service REST calls (AddServiceClient reads Services:<Name>).
+x-service-urls: &service-urls
+  Services__Identity: http://identity-api:8080
+  Services__Employees: http://employees-api:8080
+  Services__Projects: http://projects-api:8080
+  Services__Attendance: http://attendance-api:8080
+  Services__Leaves: http://leaves-api:8080
+
 x-dotnet-service: &dotnet-service
   restart: unless-stopped
   depends_on:
@@ -45,7 +53,7 @@ services:
         PROJECT: src/Services/Identity/Alms.Identity.Api/Alms.Identity.Api.csproj
         ASSEMBLY: Alms.Identity.Api.dll
     environment:
-      <<: *jwt
+      <<: [*jwt, *service-urls]
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       Database__MigrateOnStartup: "true"
       Identity__SeedAdmin__UserName: "${SEED_ADMIN_USERNAME:-admin}"
@@ -61,7 +69,7 @@ services:
         PROJECT: src/Services/Employees/Alms.Employees.Api/Alms.Employees.Api.csproj
         ASSEMBLY: Alms.Employees.Api.dll
     environment:
-      <<: *jwt
+      <<: [*jwt, *service-urls]
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       Database__MigrateOnStartup: "true"
       ConnectionStrings__EmployeesDb: "Server=sqlserver,1433;Database=alms_employees;User Id=sa;Password=${MSSQL_SA_PASSWORD:-Alms_Dev_Pa55word};TrustServerCertificate=True"
@@ -75,7 +83,7 @@ services:
         PROJECT: src/Services/Projects/Alms.Projects.Api/Alms.Projects.Api.csproj
         ASSEMBLY: Alms.Projects.Api.dll
     environment:
-      <<: *jwt
+      <<: [*jwt, *service-urls]
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       Database__MigrateOnStartup: "true"
       ConnectionStrings__ProjectsDb: "Server=sqlserver,1433;Database=alms_projects;User Id=sa;Password=${MSSQL_SA_PASSWORD:-Alms_Dev_Pa55word};TrustServerCertificate=True"
@@ -89,7 +97,7 @@ services:
         PROJECT: src/Services/Attendance/Alms.Attendance.Api/Alms.Attendance.Api.csproj
         ASSEMBLY: Alms.Attendance.Api.dll
     environment:
-      <<: *jwt
+      <<: [*jwt, *service-urls]
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       Database__MigrateOnStartup: "true"
       ConnectionStrings__AttendanceDb: "Server=sqlserver,1433;Database=alms_attendance;User Id=sa;Password=${MSSQL_SA_PASSWORD:-Alms_Dev_Pa55word};TrustServerCertificate=True"
@@ -103,7 +111,7 @@ services:
         PROJECT: src/Services/Leaves/Alms.Leaves.Api/Alms.Leaves.Api.csproj
         ASSEMBLY: Alms.Leaves.Api.dll
     environment:
-      <<: *jwt
+      <<: [*jwt, *service-urls]
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       Database__MigrateOnStartup: "true"
       ConnectionStrings__LeavesDb: "Server=sqlserver,1433;Database=alms_leaves;User Id=sa;Password=${MSSQL_SA_PASSWORD:-Alms_Dev_Pa55word};TrustServerCertificate=True"
