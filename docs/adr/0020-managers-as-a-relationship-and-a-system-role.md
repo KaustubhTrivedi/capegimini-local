@@ -29,7 +29,7 @@ Check direct reports at request time and issue System tokens outside requests.
 
 ## Decision
 
-Read `GET /api/employees/{id}/reports` using the caller’s employee ID. Match the target against direct reports by `ManagerId`. Admins can review across teams. Nobody can review their own request, including an admin. For monthly credit the worker calls Employees as System.
+Attendance checks the caller’s direct reports through `GET /api/employees/{id}/reports`. Leaves uses that list for its pending queue. For individual reviews and employee summaries, Leaves fetches `GET /api/employees/{employeeId}` and compares the employee’s `ManagerId` with the caller’s employee ID. Admins can review across teams. Nobody can review their own request, including an admin. For monthly credit the worker calls Employees as System.
 
 ## Consequences
 

@@ -81,7 +81,7 @@ In the devcontainer run `dotnet test Alms.slnx` from the root and `npx ng test -
 23. Check that date for leave and expect true. Record hours on A and expect Pending.
 24. As manager, approve the leave. Verify the employee now has one available day and none pending.
 25. Edit the second day’s hours as the report. Approved leave must still prevent automatic approval.
-26. As manager, verify the report’s approved day in `/api/leaves/summary` and inspect `/api/attendance/projects/{projectCode}` for the first day’s hours.
+26. As manager, verify the report’s approved day in `/api/leaves/summary?employeeId={reportId}&year={year}&month={month}` and inspect `/api/attendance/projects/{projectCode}?period=day&date={firstDate}` for the first day’s hours.
 
 A separate browser pass should cover entry, edit, review and project reporting with employee and manager sessions.
 

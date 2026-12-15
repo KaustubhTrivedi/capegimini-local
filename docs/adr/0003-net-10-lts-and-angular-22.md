@@ -16,8 +16,7 @@ name versions. In December 2026:
 
 - .NET 11 (released November 2026) is a Standard Term Support (STS) release.
 - .NET 10 (November 2025) is Long Term Support, supported for three years.
-- Angular 22.3 is the newest Angular. It requires Node `^22.22` or `^24.15`. Node 24 is the
-  active LTS line.
+- The Angular packages require Node `^22.22.3 || ^24.15.0 || >=26.0.0`. We use Node 24 LTS.
 
 This is a training project. Readers will look up documentation, answers and package versions.
 Libraries used here (EF Core SQL Server provider, YARP, Scalar, `Microsoft.Extensions.Http.Resilience`)

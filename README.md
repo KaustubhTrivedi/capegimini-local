@@ -35,7 +35,8 @@ docker compose up --build
 | API gateway | http://localhost:5050 |
 | SQL Server | `localhost,1433`, user `sa`, password `Alms_Dev_Pa55word` |
 
-All credentials above are local development defaults; change them in `.env` (see `.env.example`).
+These defaults are public. Run the stack on a trusted development machine. Compose publishes ports on all interfaces by default. Set unique credentials and a JWT signing key in `.env` before first startup (see [.env.example](.env.example)). Changing the seed password later does not update an existing account.
+
 For day-to-day development open the folder in VS Code and choose **Reopen in Container**, then run
 `./scripts/dev.sh`. Details: [Getting started](docs/guides/getting-started.md) and
 [Devcontainer](docs/guides/devcontainer.md).

@@ -83,7 +83,7 @@ These gateway captures omit `type` and `traceId` for brevity. The 503 example be
 | Status | What the user sees |
 |---|---|
 | 400, 403, 404 | The calling component handles the error inline. The shared helper prefers `detail`, then `title`, then a generic failure. It does not expand the validation dictionary. |
-| 401 | [Auth interceptor](../../frontend/src/app/core/auth.ts) clears local storage and session state and navigates to `/login` if the request token still matches the session. Login itself bypasses this interceptor so bad credentials stay on the form. |
+| 401 | [Auth interceptor](../../frontend/src/app/core/auth.ts) removes `alms.session` from local storage, clears the in-memory session and navigates to `/login` if the request token still matches the session. Login itself bypasses this interceptor so bad credentials stay on the form. |
 | 500, 503, other 5xx or network status 0 | [Error interceptor](../../frontend/src/app/core/error.interceptor.ts) navigates to `/error` with `detail` or “We could not reach the server. Please try again in a moment.” |
 
 Both interceptors rethrow errors. The status screen and manager lookup use `X-Skip-Error-Page`. The error interceptor removes this header before sending and skips navigation so those callers can handle outages locally.

@@ -32,8 +32,7 @@ inside `mcr.microsoft.com/dotnet/sdk` and `node` containers. Reason: user requir
 from stability and from packages that have caught up. EF Core 10.0.16 and ASP.NET Core 10.0.16.
 `global.json` pins SDK 10.0.100 with `rollForward: latestFeature`.
 
-**D-03 Angular 22.3 with Node 24 LTS.** Latest Angular at the time; it requires Node ^22.22 or
-^24.15, and Node 24 is the active LTS. The generated app uses standalone components, signals,
+**D-03 Angular 22.3 with Node 24 LTS.** The Angular packages require Node `^22.22.3 || ^24.15.0 || >=26.0.0`. We use Node 24 LTS. The generated app uses standalone components, signals,
 zoneless change detection and Vitest (Angular CLI defaults), no SSR.
 
 **D-04 SQL Server 2022 Developer edition in a container, `platform: linux/amd64`.** The brief
@@ -164,8 +163,7 @@ Angular guards and role-based navigation are convenience only.
 
 **D-23 Managers are a relationship, plus a System role for jobs.** The brief says an employee
 may approve leave or view project attendance "only if the employee is managing other employees".
-So approvals and team views check `ManagerId` relationships through
-`GET /api/employees/{id}/reports`, not only the role claim. Nobody can review their own request,
+Attendance checks the caller’s direct reports through `GET /api/employees/{id}/reports`. Leaves uses that list for its pending queue. For individual reviews and employee summaries, Leaves fetches `GET /api/employees/{employeeId}` and compares the employee’s `ManagerId` with the caller’s employee ID. Nobody can review their own request,
 admins included. Background jobs (the monthly leave credit) have no user, so the service client
 mints a short-lived (5 min, cached) token with role `System`; endpoints a job needs accept it.
 
