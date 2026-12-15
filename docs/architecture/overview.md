@@ -3,8 +3,8 @@
 ALMS (Attendance and Leave Management System) is a set of five ASP.NET Core 10 services behind a YARP
 gateway, with an Angular 22 single-page app served by nginx and one SQL Server 2022 instance that holds
 a separate database per service. Everything runs in Docker: `docker compose up --build` starts the full
-stack, and the devcontainer gives a development workspace next to the same SQL Server. This page is the
-one-page summary; the other files in this folder go into detail, and the
+stack. The devcontainer uses its own SQL Server volume by default. The other pages in this folder
+cover individual components, and the
 [decision log](../decision-log.md) records why each choice was made.
 
 ## Context
@@ -70,7 +70,7 @@ Supporting pieces:
 
 | Piece | Where | What it does |
 | --- | --- | --- |
-| Gateway | [`src/Gateway/Alms.Gateway`](../../src/Gateway/Alms.Gateway/Program.cs) | YARP reverse proxy. Validates the JWT on every route except login and health, then forwards the request unchanged. |
+| Gateway | [`src/Gateway/Alms.Gateway`](../../src/Gateway/Alms.Gateway/Program.cs) | YARP validates protected routes and preserves the API path. Login and health probes allow anonymous access. |
 | Alms.SharedKernel | [`src/BuildingBlocks/Alms.SharedKernel`](../../src/BuildingBlocks/Alms.SharedKernel/Entity.cs) | `Entity` base class, `IRepository<T>`, `DomainException`, `NotFoundException`, `ForbiddenException`. No dependencies. |
 | Alms.ServiceDefaults | [`src/BuildingBlocks/Alms.ServiceDefaults`](../../src/BuildingBlocks/Alms.ServiceDefaults/ServiceDefaultsExtensions.cs) | Startup defaults for every service: JWT, ProblemDetails, global exception handler, OpenAPI, health checks, migrations at startup, `EfRepository<T>`, service HTTP clients. |
 | Alms.Auth | [`src/BuildingBlocks/Alms.Auth`](../../src/BuildingBlocks/Alms.Auth/JwtAuthentication.cs) | JWT validation, token factory, role and claim names. Used by the gateway and all services. |
@@ -105,13 +105,13 @@ The Api project only maps HTTP to Application calls. The Angular app is the "Vie
 - **Database per service, one SQL Server.** No service reads another's tables and there are no
   cross-database foreign keys. One instance keeps memory use acceptable on a laptop where SQL Server
   runs under emulation (D-05, [ADR 0005](../adr/0005-database-per-service-on-one-sql-server-instance.md)).
-- **Synchronous REST between services.** Simple and enough at this scale; the price is that a
-  service is only as available as the services it calls (D-20,
+- **Synchronous REST between services.** Team queries depend on Employees. Attendance can still
+  save a Pending entry if the assignment or leave check fails (D-20,
   [ADR 0018](../adr/0018-synchronous-rest-between-services.md)).
 - **Defence in depth for authorization.** The gateway checks that a token is valid; every service
   checks it again and enforces roles and relationships. Angular guards only shape the UI (D-22).
-- **One error format.** Services return RFC 7807 ProblemDetails with a readable `detail`; the SPA shows
-  5xx and network failures on a common `/error` page, as the brief requires (D-27,
+- **Error handling.** Services map unhandled exceptions to ProblemDetails. Authentication challenges
+  can have empty bodies. Angular normally sends network and 5xx failures to the common error page (D-27,
   [ADR 0022](../adr/0022-problemdetails-and-the-common-error-page.md)).
 - **Case-study scope.** This is a training project. Not built: refresh tokens, asymmetric signing,
   HttpOnly cookies, events between services, public holidays, CI and a cloud deployment. Development
@@ -138,8 +138,8 @@ The gateway uses 5050 because macOS AirPlay Receiver holds port 5000 (D-09,
 | Calls between services, System tokens, resilience | [service-communication.md](service-communication.md) |
 | Tables, columns, indexes, migrations | [data-model.md](data-model.md) |
 | Authentication, roles, who may do what | [security.md](security.md) |
-| Containers, devcontainer, startup order, cloud | [deployment.md](deployment.md) |
-| Why each decision was made | [decision log](../decision-log.md) and the [ADR index](../adr/README.md) |
+| Containers, devcontainer, startup order, hosting constraints | [deployment.md](deployment.md) |
+| Why each decision was made | [decision log](../decision-log.md) and the [ADRs](../adr/) |
 | Endpoint reference | [API reference](../api/README.md) |
 | Business rules per module | [Attendance](../attendance.md), [Leaves](../leaves.md) |
-| Running the project | [Getting started](../guides/getting-started.md) |
+| Running the project | [Run the stack](deployment.md#full-stack) |
