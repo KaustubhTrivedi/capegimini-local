@@ -1,0 +1,40 @@
+<Solution>
+  <Folder Name="/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Alms.ServiceDefaults/Alms.ServiceDefaults.csproj" />
+    <Project Path="src/BuildingBlocks/Alms.SharedKernel/Alms.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/Gateway/">
+    <Project Path="src/Gateway/Alms.Gateway/Alms.Gateway.csproj" />
+  </Folder>
+  <Folder Name="/Services/" />
+  <Folder Name="/Services/Identity/">
+    <Project Path="src/Services/Identity/Alms.Identity.Api/Alms.Identity.Api.csproj" />
+    <Project Path="src/Services/Identity/Alms.Identity.Application/Alms.Identity.Application.csproj" />
+    <Project Path="src/Services/Identity/Alms.Identity.Domain/Alms.Identity.Domain.csproj" />
+    <Project Path="src/Services/Identity/Alms.Identity.Infrastructure/Alms.Identity.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Services/Employees/">
+    <Project Path="src/Services/Employees/Alms.Employees.Api/Alms.Employees.Api.csproj" />
+    <Project Path="src/Services/Employees/Alms.Employees.Application/Alms.Employees.Application.csproj" />
+    <Project Path="src/Services/Employees/Alms.Employees.Domain/Alms.Employees.Domain.csproj" />
+    <Project Path="src/Services/Employees/Alms.Employees.Infrastructure/Alms.Employees.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Services/Projects/">
+    <Project Path="src/Services/Projects/Alms.Projects.Api/Alms.Projects.Api.csproj" />
+    <Project Path="src/Services/Projects/Alms.Projects.Application/Alms.Projects.Application.csproj" />
+    <Project Path="src/Services/Projects/Alms.Projects.Domain/Alms.Projects.Domain.csproj" />
+    <Project Path="src/Services/Projects/Alms.Projects.Infrastructure/Alms.Projects.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Services/Attendance/">
+    <Project Path="src/Services/Attendance/Alms.Attendance.Api/Alms.Attendance.Api.csproj" />
+    <Project Path="src/Services/Attendance/Alms.Attendance.Application/Alms.Attendance.Application.csproj" />
+    <Project Path="src/Services/Attendance/Alms.Attendance.Domain/Alms.Attendance.Domain.csproj" />
+    <Project Path="src/Services/Attendance/Alms.Attendance.Infrastructure/Alms.Attendance.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Services/Leaves/">
+    <Project Path="src/Services/Leaves/Alms.Leaves.Api/Alms.Leaves.Api.csproj" />
+    <Project Path="src/Services/Leaves/Alms.Leaves.Application/Alms.Leaves.Application.csproj" />
+    <Project Path="src/Services/Leaves/Alms.Leaves.Domain/Alms.Leaves.Domain.csproj" />
+    <Project Path="src/Services/Leaves/Alms.Leaves.Infrastructure/Alms.Leaves.Infrastructure.csproj" />
+  </Folder>
+</Solution>

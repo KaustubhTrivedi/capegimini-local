@@ -1,0 +1,36 @@
+{
+  "name": "ALMS (.NET 10 + Angular 22)",
+  "dockerComposeFile": ["../docker-compose.yml", "docker-compose.devcontainer.yml"],
+  "service": "workspace",
+  "runServices": ["workspace", "sqlserver"],
+  "workspaceFolder": "/workspaces/alms",
+  "shutdownAction": "stopCompose",
+  "remoteUser": "vscode",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "24" }
+  },
+  "initializeCommand": "mkdir -p frontend/node_modules",
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "forwardPorts": [4200, 5050, 5101, 5102, 5103, 5104, 5105, "sqlserver:1433"],
+  "portsAttributes": {
+    "4200": { "label": "Angular (ng serve)" },
+    "5050": { "label": "API gateway (YARP)" },
+    "5101": { "label": "Identity API", "onAutoForward": "silent" },
+    "5102": { "label": "Employees API", "onAutoForward": "silent" },
+    "5103": { "label": "Projects API", "onAutoForward": "silent" },
+    "5104": { "label": "Attendance API", "onAutoForward": "silent" },
+    "5105": { "label": "Leaves API", "onAutoForward": "silent" },
+    "sqlserver:1433": { "label": "SQL Server", "onAutoForward": "silent" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-dotnettools.csdevkit",
+        "angular.ng-template",
+        "ms-mssql.mssql",
+        "ms-azuretools.vscode-containers",
+        "editorconfig.editorconfig"
+      ]
+    }
+  }
+}

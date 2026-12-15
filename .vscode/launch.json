@@ -1,0 +1,97 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Identity API",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/Services/Identity/Alms.Identity.Api/bin/Debug/net10.0/Alms.Identity.Api.dll",
+      "cwd": "${workspaceFolder}/src/Services/Identity/Alms.Identity.Api",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:5101"
+      },
+      "console": "internalConsole"
+    },
+    {
+      "name": "Employees API",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/Services/Employees/Alms.Employees.Api/bin/Debug/net10.0/Alms.Employees.Api.dll",
+      "cwd": "${workspaceFolder}/src/Services/Employees/Alms.Employees.Api",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:5102"
+      },
+      "console": "internalConsole"
+    },
+    {
+      "name": "Projects API",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/Services/Projects/Alms.Projects.Api/bin/Debug/net10.0/Alms.Projects.Api.dll",
+      "cwd": "${workspaceFolder}/src/Services/Projects/Alms.Projects.Api",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:5103"
+      },
+      "console": "internalConsole"
+    },
+    {
+      "name": "Attendance API",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/Services/Attendance/Alms.Attendance.Api/bin/Debug/net10.0/Alms.Attendance.Api.dll",
+      "cwd": "${workspaceFolder}/src/Services/Attendance/Alms.Attendance.Api",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:5104"
+      },
+      "console": "internalConsole"
+    },
+    {
+      "name": "Leaves API",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/Services/Leaves/Alms.Leaves.Api/bin/Debug/net10.0/Alms.Leaves.Api.dll",
+      "cwd": "${workspaceFolder}/src/Services/Leaves/Alms.Leaves.Api",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:5105"
+      },
+      "console": "internalConsole"
+    },
+    {
+      "name": "Gateway",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/Gateway/Alms.Gateway/bin/Debug/net10.0/Alms.Gateway.dll",
+      "cwd": "${workspaceFolder}/src/Gateway/Alms.Gateway",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:5050"
+      },
+      "console": "internalConsole"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Backend (gateway + all services)",
+      "configurations": [
+        "Identity API",
+        "Employees API",
+        "Projects API",
+        "Attendance API",
+        "Leaves API",
+        "Gateway"
+      ],
+      "stopAll": true
+    }
+  ]
+}

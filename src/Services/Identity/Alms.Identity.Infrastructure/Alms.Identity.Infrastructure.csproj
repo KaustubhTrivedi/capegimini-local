@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Alms.Identity.Application\Alms.Identity.Application.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Alms.ServiceDefaults\Alms.ServiceDefaults.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+  </ItemGroup>
+</Project>

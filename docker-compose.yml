@@ -1,0 +1,133 @@
+# Full stack: `docker compose up --build`
+#   Web (Angular via nginx)  http://localhost:4200
+#   API gateway (YARP)       http://localhost:5050
+#   SQL Server               localhost:1433  (user sa)
+# Values can be overridden in a .env file (see .env.example).
+name: alms
+
+x-dotnet-service: &dotnet-service
+  restart: unless-stopped
+  depends_on:
+    sqlserver:
+      condition: service_healthy
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    # SQL Server ships amd64 only. Apple Silicon runs it through Rosetta (Docker Desktop / OrbStack).
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-Alms_Dev_Pa55word}
+    ports:
+      - "${MSSQL_PORT:-1433}:1433"
+    volumes:
+      - mssql-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  identity-api:
+    <<: *dotnet-service
+    build:
+      context: .
+      dockerfile: docker/dotnet.Dockerfile
+      args:
+        PROJECT: src/Services/Identity/Alms.Identity.Api/Alms.Identity.Api.csproj
+        ASSEMBLY: Alms.Identity.Api.dll
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      Database__MigrateOnStartup: "true"
+      ConnectionStrings__IdentityDb: "Server=sqlserver,1433;Database=alms_identity;User Id=sa;Password=${MSSQL_SA_PASSWORD:-Alms_Dev_Pa55word};TrustServerCertificate=True"
+
+  employees-api:
+    <<: *dotnet-service
+    build:
+      context: .
+      dockerfile: docker/dotnet.Dockerfile
+      args:
+        PROJECT: src/Services/Employees/Alms.Employees.Api/Alms.Employees.Api.csproj
+        ASSEMBLY: Alms.Employees.Api.dll
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      Database__MigrateOnStartup: "true"
+      ConnectionStrings__EmployeesDb: "Server=sqlserver,1433;Database=alms_employees;User Id=sa;Password=${MSSQL_SA_PASSWORD:-Alms_Dev_Pa55word};TrustServerCertificate=True"
+
+  projects-api:
+    <<: *dotnet-service
+    build:
+      context: .
+      dockerfile: docker/dotnet.Dockerfile
+      args:
+        PROJECT: src/Services/Projects/Alms.Projects.Api/Alms.Projects.Api.csproj
+        ASSEMBLY: Alms.Projects.Api.dll
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      Database__MigrateOnStartup: "true"
+      ConnectionStrings__ProjectsDb: "Server=sqlserver,1433;Database=alms_projects;User Id=sa;Password=${MSSQL_SA_PASSWORD:-Alms_Dev_Pa55word};TrustServerCertificate=True"
+
+  attendance-api:
+    <<: *dotnet-service
+    build:
+      context: .
+      dockerfile: docker/dotnet.Dockerfile
+      args:
+        PROJECT: src/Services/Attendance/Alms.Attendance.Api/Alms.Attendance.Api.csproj
+        ASSEMBLY: Alms.Attendance.Api.dll
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      Database__MigrateOnStartup: "true"
+      ConnectionStrings__AttendanceDb: "Server=sqlserver,1433;Database=alms_attendance;User Id=sa;Password=${MSSQL_SA_PASSWORD:-Alms_Dev_Pa55word};TrustServerCertificate=True"
+
+  leaves-api:
+    <<: *dotnet-service
+    build:
+      context: .
+      dockerfile: docker/dotnet.Dockerfile
+      args:
+        PROJECT: src/Services/Leaves/Alms.Leaves.Api/Alms.Leaves.Api.csproj
+        ASSEMBLY: Alms.Leaves.Api.dll
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      Database__MigrateOnStartup: "true"
+      ConnectionStrings__LeavesDb: "Server=sqlserver,1433;Database=alms_leaves;User Id=sa;Password=${MSSQL_SA_PASSWORD:-Alms_Dev_Pa55word};TrustServerCertificate=True"
+
+  gateway:
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: docker/dotnet.Dockerfile
+      args:
+        PROJECT: src/Gateway/Alms.Gateway/Alms.Gateway.csproj
+        ASSEMBLY: Alms.Gateway.dll
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ReverseProxy__Clusters__identity__Destinations__primary__Address: http://identity-api:8080/
+      ReverseProxy__Clusters__employees__Destinations__primary__Address: http://employees-api:8080/
+      ReverseProxy__Clusters__projects__Destinations__primary__Address: http://projects-api:8080/
+      ReverseProxy__Clusters__attendance__Destinations__primary__Address: http://attendance-api:8080/
+      ReverseProxy__Clusters__leaves__Destinations__primary__Address: http://leaves-api:8080/
+    depends_on:
+      - identity-api
+      - employees-api
+      - projects-api
+      - attendance-api
+      - leaves-api
+    ports:
+      - "${GATEWAY_PORT:-5050}:8080"
+
+  web:
+    restart: unless-stopped
+    build:
+      context: ./frontend
+    depends_on:
+      - gateway
+    ports:
+      - "${WEB_PORT:-4200}:80"
+
+volumes:
+  mssql-data:

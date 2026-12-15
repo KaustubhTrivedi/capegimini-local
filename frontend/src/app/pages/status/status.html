@@ -1,0 +1,13 @@
+<h1>Service status</h1>
+<p class="hint">Each check goes browser → API gateway (YARP) → service → SQL Server.</p>
+
+<ul class="list">
+  @for (service of services(); track service.name) {
+    <li class="row">
+      <span>{{ service.name }}</span>
+      <span class="badge" [class]="service.health">{{ service.health }}</span>
+    </li>
+  }
+</ul>
+
+<button type="button" (click)="refresh()">Check again</button>
