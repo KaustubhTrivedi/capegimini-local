@@ -5,11 +5,15 @@ is responsible for, which data it owns, the routes it serves, what it calls, wha
 background, and which classes sit in each layer. Endpoint lists here are summaries; the request and
 response formats are in the [API reference](../api/README.md).
 
-All five services start the same way. `Program.cs` calls `builder.AddServiceDefaults()`, registers the
-service's `AddApplication()` and `AddInfrastructure(configuration)`, maps controllers with
-`.RequireAuthorization()` (so every controller action needs a valid token unless it says
-`[AllowAnonymous]`), calls `app.MapServiceDefaults(routePrefix)` and then
-`MigrateDatabaseAsync<TContext>()` before `RunAsync()`.
+Each service registers shared defaults, Application, Infrastructure and controllers. After
+building the app, it calls `MapServiceDefaults(routePrefix)` and then
+`MapControllers().RequireAuthorization()`. Controller actions require authentication unless
+marked `[AllowAnonymous]`. Each service calls `MigrateDatabaseAsync<TContext>()` before
+`RunAsync()`. [Identity](../../src/Services/Identity/Alms.Identity.Api/Program.cs) also runs
+the admin seeder between those calls.
+
+In the endpoint tables, “manager” means the employee's direct manager. A Manager role alone
+does not grant review rights. See [security](security.md) for the checks.
 
 ## Layer layout (all services)
 
@@ -32,7 +36,7 @@ Folders that a service does not need are absent (for example only Attendance and
 | Route prefix | `/api/auth` |
 | Connection string | `ConnectionStrings:IdentityDb` |
 | Outbound calls | None |
-| Background work | `AdminSeeder` runs once at startup, after migrations |
+| Background work | `AdminSeeder` checks at startup and creates an Admin only when the user table is empty |
 
 Main endpoints ([details](../api/identity.md)):
 
@@ -140,7 +144,7 @@ Main endpoints ([details](../api/attendance.md), rules in [attendance.md](../att
 | `GET /api/attendance/mine?from=&to=` | Login linked to an employee | Own entries, default the current month, at most 366 days |
 | `POST /api/attendance`, `PUT /{id}`, `DELETE /{id}` | The entry's employee | Save `{ projectCode, date, hours }`; the auto-approval rule runs on every save |
 | `GET /api/attendance/{id}` | Owner, their manager, Admin | One entry |
-| `GET /api/attendance/pending` | Admin (all), manager (direct reports) | Entries waiting for review |
+| `GET /api/attendance/pending` | Admin sees all, others see direct reports only (possibly empty) | Entries waiting for review |
 | `POST /api/attendance/{id}/approve`, `/reject` | Admin or the employee's manager, never the employee | Review; reject needs a comment |
 | `GET /api/attendance/projects/{projectCode}?period=day\|week\|month&date=` | Admin (all), manager (direct reports) | Entries and hour totals for a project code |
 
@@ -174,7 +178,7 @@ Main endpoints ([details](../api/leaves.md), rules in [leaves.md](../leaves.md))
 | `GET /api/leaves/mine`, `GET /api/leaves/balance` | Login linked to an employee | Own requests; balance with available, pending, requestable, credited and taken days |
 | `POST /api/leaves`, `PUT /{id}`, `DELETE /{id}` | The request's employee | Create, change or cancel a Pending request |
 | `GET /api/leaves/{id}` | Owner, their manager, Admin | One request |
-| `GET /api/leaves/pending` | Admin (all), manager (direct reports) | Requests waiting for review, with employee names |
+| `GET /api/leaves/pending` | Admin sees all, others see direct reports only (possibly empty) | Requests waiting for review, with employee names |
 | `POST /api/leaves/{id}/approve`, `/reject` | Admin or the employee's manager, never the employee | Approve deducts the days; reject needs a comment |
 | `GET /api/leaves/summary?employeeId=&year=&month=&from=&to=` | Self, the employee's manager, Admin | Approved leave in a range |
 | `GET /api/leaves/check?employeeId=&date=` | Any signed-in caller, including System | `{ "hasLeave": bool }` for Attendance |
