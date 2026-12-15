@@ -81,3 +81,10 @@ records the remaining tradeoffs.
   expiry. Shorter lifetimes, rotating refresh tokens and server-side revocation are deferred.
 - Injected JavaScript can read localStorage. Moving sessions to Secure, HttpOnly cookies
   requires a SameSite policy and CSRF protection.
+
+### Controls to add before using real employee data
+
+- Identity rejects blank passwords. It has no application-level login throttling, lockout or password strength policy. Add those controls and test recovery before exposing login publicly.
+- Any authenticated caller can read the employee directory, project assignments and the leave flag for an employee and date. Decide which fields each caller needs and enforce that scope in the APIs.
+- The five Compose connection strings use `sa`. Give each service a principal scoped to its database and restrict migration permissions separately.
+- Reassign direct reports before deleting a manager. The Employees API does not cascade deletion or clear their `ManagerId`. A stale value prevents the intended replacement manager from reviewing those requests.

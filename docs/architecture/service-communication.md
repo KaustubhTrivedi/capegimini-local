@@ -69,3 +69,35 @@ Retries are disabled for unsafe methods. The outcome after those controls depend
 If saves succeed but unexpectedly stay Pending, check `docker compose logs attendance-api`.
 Compare the two lookup responses with the same employee token through port 5050. If those
 succeed, check the direct service URLs and Attendance container logs before changing the rule.
+
+## Monthly leave credit
+
+The [worker](../../src/Services/Leaves/Alms.Leaves.Infrastructure/Jobs/MonthlyCreditJob.cs) runs at startup and schedules its next successful cycle for about 00:01 UTC each day. The ledger makes these daily checks produce at most one credit per employee per month.
+
+```mermaid
+sequenceDiagram
+    participant J as MonthlyCreditJob
+    participant S as LeaveCreditService
+    participant E as Employees
+    participant D as alms_leaves
+    J->>S: Run for current UTC year and month
+    S->>E: GET /api/employees with System token
+    alt Directory unavailable after HTTP retries
+        E-->>S: Lookup failed
+        S-->>J: Run failed
+        Note over J: Log and retry after one minute
+    else Directory available
+        E-->>S: Employee IDs and grades
+        loop Each employee with a configured rate
+            S->>D: Check employee, year and month
+            alt Already credited
+                D-->>S: Existing credit
+            else New credit
+                S->>D: Save balance and ledger entry together
+            end
+        end
+        S-->>J: Counts and skipped employees
+    end
+```
+
+The [credit service](../../src/Services/Leaves/Alms.Leaves.Application/Services/LeaveCreditService.cs) allows up to three attempts when a balance changes concurrently. A skipped employee appears in the run result. A failed run triggers the worker’s one-minute retry. After an outage spanning a full month, use the [credit API](../api/leaves.md) with the missed year and month. Check the current grade first because the service has no historical grade snapshot.

@@ -16,6 +16,38 @@ does the same job. Both preserve the API path. A client calling port 5050 skips 
 3. The [auth interceptor](../../frontend/src/app/core/auth.ts) adds the bearer token to subsequent
    relative `/api/` requests except login. See [security](security.md) for claims and permissions.
 
+## Create a project as Admin
+
+The gateway authenticates the request. Projects checks the Admin role before calling the application service. The diagram abbreviates the return path through the two proxies.
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant N as nginx
+    participant G as Gateway
+    participant P as projects-api
+    participant D as alms_projects
+    B->>N: POST /api/projects (Authorization: Bearer token)
+    N->>G: proxy_pass http://gateway:8080
+    Note over G: JwtBearer validates token, policy default requires an authenticated user
+    G->>P: POST /api/projects (forwarded bearer token)
+    Note over P: UseAuthentication validates token again
+    Note over P: Authorize(Roles = Admin) on ProjectsController.Create
+    P->>P: ProjectService.CreateAsync, Project.Create checks code and name
+    P->>D: INSERT INTO Projects
+    alt success
+        D-->>P: ok
+        P-->>B: 201 Created, Location header, ProjectDto
+    else unique index IX_Projects_Code violated (2601/2627)
+        D-->>P: SqlException
+        P-->>B: 400 ProblemDetails "Duplicate entry"
+    else Project.Create throws DomainException
+        P-->>B: 400 ProblemDetails "Invalid request" with the rule's message
+    end
+```
+
+An invalid project and a duplicate code both produce HTTP 400. The first fails domain validation. The second reaches the unique index. Inspect the response title and detail to distinguish them.
+
 ## Save attendance
 
 ```mermaid

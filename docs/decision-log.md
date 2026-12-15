@@ -82,6 +82,7 @@ to forward `/api` to `localhost:5050`. SPA fallback with `try_files ... /index.h
 `docker-compose.devcontainer.yml` on top of `docker-compose.yml` and starts only `workspace` and
 `sqlserver` (`runServices`). Details and why:
 - Image `mcr.microsoft.com/devcontainers/dotnet:10.0` plus the Node 24 feature.
+- The default SQL volumes are separate. Records in `alms_mssql-data` do not appear in `alms-devcontainer_mssql-data`.
 - Own compose project name `alms-devcontainer`, and `ports: !reset []` on sqlserver, so the
   devcontainer can run at the same time as `docker compose up` without port clashes;
   `forwardPorts` exposes `sqlserver:1433` instead.
@@ -148,7 +149,7 @@ services on the Docker network, not through the gateway. `AddServiceClient<TInte
 configures the base address from `Services:<Name>`, adds the standard resilience handler (retries
 only for GET/HEAD/OPTIONS) and a handler that forwards the caller's bearer token. Interfaces live
 in `Application/Interfaces`, implementations in `Infrastructure/Clients`. A failed downstream call
-becomes a 503 ProblemDetails. Events remain an option for later (D-29).
+normally becomes a 503 ProblemDetails response, including a downstream 401 or 403. Attendance saves the entry as Pending when an approval lookup fails. See [failure handling](architecture/service-communication.md#failure-handling). Events remain an option for later (D-29).
 
 ## Security
 
@@ -158,7 +159,7 @@ Core's `PasswordHasher<T>`. Roles: `Admin`, `Manager`, `Employee`, plus `System`
 
 **D-22 Defence in depth.** The gateway validates every token (except login and health routes,
 which are anonymous) and rejects missing or invalid ones with 401. Every service validates the
-token again with the same key and enforces roles (`[Authorize(Roles = Roles.Admin)]` on writes).
+token again with the same key and enforces roles (`[Authorize(Roles = Roles.Admin)]` on directory and project writes). The Manager role label alone grants no team permissions.
 Angular guards and role-based navigation are convenience only.
 
 **D-23 Managers are a relationship, plus a System role for jobs.** The brief says an employee
@@ -167,7 +168,7 @@ Attendance checks the caller’s direct reports through `GET /api/employees/{id}
 admins included. Background jobs (the monthly leave credit) have no user, so the service client
 mints a short-lived (5 min, cached) token with role `System`; endpoints a job needs accept it.
 
-**D-24 Admin seeded from configuration.** On first start, if no users exist, Identity creates an
+**D-24 Admin seeded from configuration.** On every startup, Identity checks the user table. If it is empty, Identity creates an
 admin from `Identity:SeedAdmin:UserName/Password` (dev default `admin` / `Admin_Pa55word`).
 
 **D-25 Deferred security work.** Explicitly left for later by the user: refresh tokens and token
@@ -178,6 +179,8 @@ cookie (XSS exposure).
 **D-26 Development secrets in plain sight.** The SA password, JWT key and seed admin password have
 development defaults in compose, `.env.example` and Development settings, all overridable through
 `.env`. The repository is public; these values must never be used outside local development.
+
+The shared HS256 key lets every validator issue tokens for any role. All five APIs use the SQL administrator login in Compose, so database ownership is an application convention. See [security](architecture/security.md#before-shared-deployment).
 
 ## Errors
 
@@ -192,7 +195,7 @@ exception moved into SharedKernel and the global handler.
 ## Features
 
 **D-28 Employees and logins.** Admin creates/updates/deletes employees (code, name, email, grade
-G1 to G5, manager). A manager must be another existing employee. One login per employee;
+and manager). Angular offers G1 through G5 for new employees. The API accepts any nonblank grade up to ten trimmed characters. The credit job skips grades without a configured rate. A manager must be another existing employee. One login per employee;
 usernames are immutable.
 
 **D-29 Employee and login are created by two calls from the browser.** To keep services

@@ -45,6 +45,253 @@ Identity permits multiple unlinked accounts. A missing hash prevents login.
 checks that a selected manager exists on write. [Projects](../../src/Services/Projects/Alms.Projects.Infrastructure/Data/ProjectsDbContext.cs)
 enforces the project side of an assignment. The employee side has no corresponding constraint.
 
+## alms_identity
+
+Owner: Identity. `DbContext`: [`IdentityDbContext`](../../src/Services/Identity/Alms.Identity.Infrastructure/Data/IdentityDbContext.cs).
+Configuration: [`UserAccountConfiguration`](../../src/Services/Identity/Alms.Identity.Infrastructure/Data/Configurations/UserAccountConfiguration.cs).
+
+```mermaid
+erDiagram
+    UserAccounts {
+        uniqueidentifier Id PK
+        nvarchar UserName UK
+        nvarchar Email UK
+        nvarchar Role
+        uniqueidentifier EmployeeId UK "nullable, refers to alms_employees"
+        nvarchar PasswordHash "nullable"
+    }
+```
+
+### UserAccounts
+
+| Column | Type | Null | Notes |
+| --- | --- | --- | --- |
+| `Id` | `uniqueidentifier` | no | PK |
+| `UserName` | `nvarchar(100)` | no | Unique `IX_UserAccounts_UserName`. Cannot be changed after creation (no update path). |
+| `Email` | `nvarchar(256)` | no | Unique `IX_UserAccounts_Email` |
+| `Role` | `nvarchar(50)` | no | `Admin`, `Manager` or `Employee` (checked in `UserAccount.Update`, not in SQL) |
+| `EmployeeId` | `uniqueidentifier` | yes | Unique filtered index `IX_UserAccounts_EmployeeId` with `[EmployeeId] IS NOT NULL`: one login per employee, any number of logins without an employee |
+| `PasswordHash` | `nvarchar(max)` | yes | ASP.NET Core `PasswordHasher<UserAccount>` output. Nullable only because the column was added to existing rows; a login without a hash cannot sign in. |
+
+## alms_employees
+
+Owner: Employees. `DbContext`: [`EmployeesDbContext`](../../src/Services/Employees/Alms.Employees.Infrastructure/Data/EmployeesDbContext.cs).
+Configuration: [`EmployeeConfiguration`](../../src/Services/Employees/Alms.Employees.Infrastructure/Data/Configurations/EmployeeConfiguration.cs).
+
+```mermaid
+erDiagram
+    Employees {
+        uniqueidentifier Id PK
+        nvarchar EmployeeCode UK
+        nvarchar FirstName
+        nvarchar LastName
+        nvarchar Email UK
+        nvarchar Grade
+        uniqueidentifier ManagerId "nullable, another Employees.Id"
+    }
+    Employees ||--o{ Employees : "manages (no FK)"
+```
+
+### Employees
+
+| Column | Type | Null | Notes |
+| --- | --- | --- | --- |
+| `Id` | `uniqueidentifier` | no | PK |
+| `EmployeeCode` | `nvarchar(20)` | no | Unique `IX_Employees_EmployeeCode` |
+| `FirstName` | `nvarchar(100)` | no | |
+| `LastName` | `nvarchar(100)` | no | |
+| `Email` | `nvarchar(256)` | no | Unique `IX_Employees_Email` |
+| `Grade` | `nvarchar(10)` | no | Free text; the UI offers G1 to G5, and Leaves credits only grades listed in `Leaves:MonthlyCredit` |
+| `ManagerId` | `uniqueidentifier` | yes | Another employee in the same table. No foreign key and no index: `EmployeeService` checks the manager exists, `Employee.Update` refuses self-management. Deleting a manager leaves their reports pointing at a missing id. |
+
+## alms_projects
+
+Owner: Projects. `DbContext`: [`ProjectsDbContext`](../../src/Services/Projects/Alms.Projects.Infrastructure/Data/ProjectsDbContext.cs)
+(assignment mapping in `OnModelCreating`). Configuration: [`ProjectConfiguration`](../../src/Services/Projects/Alms.Projects.Infrastructure/Data/Configurations/ProjectConfiguration.cs).
+
+```mermaid
+erDiagram
+    Projects {
+        uniqueidentifier Id PK
+        nvarchar Code UK
+        nvarchar Name
+        date StartDate
+    }
+    Assignments {
+        uniqueidentifier ProjectId PK, FK
+        uniqueidentifier EmployeeId PK "refers to alms_employees"
+    }
+    Projects ||--o{ Assignments : "has (cascade delete)"
+```
+
+### Projects
+
+| Column | Type | Null | Notes |
+| --- | --- | --- | --- |
+| `Id` | `uniqueidentifier` | no | PK |
+| `Code` | `nvarchar(20)` | no | Unique `IX_Projects_Code`. Attendance refers to projects by this code. |
+| `Name` | `nvarchar(200)` | no | |
+| `StartDate` | `date` | no | |
+
+### Assignments
+
+| Column | Type | Null | Notes |
+| --- | --- | --- | --- |
+| `ProjectId` | `uniqueidentifier` | no | Part of composite PK `PK_Assignments (ProjectId, EmployeeId)`; FK `FK_Assignments_Projects_ProjectId` to `Projects.Id`, `ON DELETE CASCADE` |
+| `EmployeeId` | `uniqueidentifier` | no | Part of the PK. Index `IX_Assignments_EmployeeId` for "projects of this employee". No FK (other database). |
+
+The composite key makes an employee assignable to a project only once. This is the only foreign key in
+the system, because both tables are in the same database.
+
+## alms_attendance
+
+Owner: Attendance. `DbContext`: [`AttendanceDbContext`](../../src/Services/Attendance/Alms.Attendance.Infrastructure/Data/AttendanceDbContext.cs).
+Configuration: [`AttendanceEntryConfiguration`](../../src/Services/Attendance/Alms.Attendance.Infrastructure/Data/Configurations/AttendanceEntryConfiguration.cs).
+
+```mermaid
+erDiagram
+    AttendanceEntries {
+        uniqueidentifier Id PK
+        uniqueidentifier EmployeeId "refers to alms_employees"
+        nvarchar ProjectCode "refers to Projects.Code by value"
+        date Date
+        decimal Hours
+        nvarchar Status
+        uniqueidentifier ReviewedBy "nullable"
+        datetimeoffset ReviewedAt "nullable"
+        nvarchar ReviewComment "nullable"
+        datetimeoffset CreatedAt
+        datetimeoffset UpdatedAt "nullable"
+    }
+```
+
+### AttendanceEntries
+
+| Column | Type | Null | Notes |
+| --- | --- | --- | --- |
+| `Id` | `uniqueidentifier` | no | PK |
+| `EmployeeId` | `uniqueidentifier` | no | From the caller's `employeeId` claim |
+| `ProjectCode` | `nvarchar(20)` | no | Trimmed; matched case-insensitively against Projects codes |
+| `Date` | `date` | no | |
+| `Hours` | `decimal(4,2)` | no | More than 0, at most 24, two decimals; at most 24 per employee per date across entries (checked in code) |
+| `Status` | `nvarchar(20)` | no | `Pending`, `Approved`, `Rejected`. Index `IX_AttendanceEntries_Status`. |
+| `ReviewedBy` | `uniqueidentifier` | yes | Reviewer's employee id, or login id for an admin without an employee. Null while pending and for auto-approved entries. |
+| `ReviewedAt` | `datetimeoffset` | yes | |
+| `ReviewComment` | `nvarchar(500)` | yes | Required on reject |
+| `CreatedAt` | `datetimeoffset` | no | Database default `SYSUTCDATETIME()` (from the migration, used for old rows); the app always sets it |
+| `UpdatedAt` | `datetimeoffset` | yes | |
+
+Indexes:
+
+| Index | Columns | Unique | Purpose |
+| --- | --- | --- | --- |
+| `IX_AttendanceEntries_EmployeeId_ProjectCode_Date` | `EmployeeId, ProjectCode, Date` | yes | One entry per employee, project code and date |
+| `IX_AttendanceEntries_ProjectCode_Date` | `ProjectCode, Date` | no | Project attendance reports |
+| `IX_AttendanceEntries_Status` | `Status` | no | Pending lists |
+
+`IsAutoApproved` is computed (`Approved` and `ReviewedBy` is null) and not stored. There is no
+concurrency token on attendance entries.
+
+## alms_leaves
+
+Owner: Leaves. `DbContext`: [`LeavesDbContext`](../../src/Services/Leaves/Alms.Leaves.Infrastructure/Data/LeavesDbContext.cs);
+it marks every `DateTime` read from the database as UTC, so JSON output ends in `Z`.
+Configurations: [`LeaveRequestConfiguration`](../../src/Services/Leaves/Alms.Leaves.Infrastructure/Data/Configurations/LeaveRequestConfiguration.cs),
+[`LeaveBalanceConfiguration`](../../src/Services/Leaves/Alms.Leaves.Infrastructure/Data/Configurations/LeaveBalanceConfiguration.cs),
+[`LeaveCreditConfiguration`](../../src/Services/Leaves/Alms.Leaves.Infrastructure/Data/Configurations/LeaveCreditConfiguration.cs).
+
+```mermaid
+erDiagram
+    LeaveRequests {
+        uniqueidentifier Id PK
+        uniqueidentifier EmployeeId
+        nvarchar LeaveType
+        date StartDate
+        date EndDate
+        int Days
+        nvarchar Reason
+        nvarchar Status
+        nvarchar ReviewedBy "nullable"
+        datetime2 ReviewedAt "nullable"
+        nvarchar ReviewComment "nullable"
+        datetime2 CreatedAt
+        datetime2 UpdatedAt
+        rowversion RowVersion
+    }
+    LeaveBalances {
+        uniqueidentifier Id PK
+        uniqueidentifier EmployeeId UK
+        decimal Available
+        datetime2 UpdatedAt
+        rowversion RowVersion
+    }
+    LeaveCredits {
+        uniqueidentifier Id PK
+        uniqueidentifier EmployeeId
+        int Year
+        int Month
+        nvarchar Grade
+        decimal Days
+        datetime2 CreditedAt
+    }
+    LeaveBalances ||--o{ LeaveRequests : "same EmployeeId (no FK)"
+    LeaveBalances ||--o{ LeaveCredits : "same EmployeeId (no FK)"
+```
+
+The three tables are linked only by `EmployeeId` values; there are no foreign keys inside this
+database either. The balance is a running total; the credit ledger and the approved requests explain
+how it got there.
+
+### LeaveRequests
+
+| Column | Type | Null | Notes |
+| --- | --- | --- | --- |
+| `Id` | `uniqueidentifier` | no | PK |
+| `EmployeeId` | `uniqueidentifier` | no | From the caller's `employeeId` claim |
+| `LeaveType` | `nvarchar(30)` | no | `Casual`, `Sick`, `Earned` |
+| `StartDate`, `EndDate` | `date` | no | Inclusive range |
+| `Days` | `int` | no | Working days (Monday to Friday) in the range, computed by `WorkingDays.Count` |
+| `Reason` | `nvarchar(500)` | no | Empty string allowed |
+| `Status` | `nvarchar(20)` | no | `Pending`, `Approved`, `Rejected`, `Cancelled` |
+| `ReviewedBy` | `nvarchar(100)` | yes | Reviewer's username (from the `name` claim), unlike Attendance which stores an id |
+| `ReviewedAt` | `datetime2` | yes | UTC |
+| `ReviewComment` | `nvarchar(500)` | yes | Required on reject |
+| `CreatedAt`, `UpdatedAt` | `datetime2` | no | UTC; database default `SYSUTCDATETIME()` from the migration for old rows |
+| `RowVersion` | `rowversion` | yes | Concurrency token |
+
+Indexes: `IX_LeaveRequests_EmployeeId_StartDate` (`EmployeeId, StartDate`) for an employee's requests
+and overlap checks; `IX_LeaveRequests_Status` for pending lists. Overlap between an employee's Pending
+and Approved requests is prevented in code (`HasActiveOverlapAsync`), not by a constraint.
+
+### LeaveBalances
+
+| Column | Type | Null | Notes |
+| --- | --- | --- | --- |
+| `Id` | `uniqueidentifier` | no | PK |
+| `EmployeeId` | `uniqueidentifier` | no | Unique `IX_LeaveBalances_EmployeeId`: one balance per employee |
+| `Available` | `decimal(6,2)` | no | Increased by credits, decreased on approval. Never below zero (checked in `LeaveBalance.Deduct`). |
+| `UpdatedAt` | `datetime2` | no | |
+| `RowVersion` | `rowversion` | yes | Concurrency token |
+
+A balance row is created by the first credit for an employee. Until then the employee has 0 days and
+requests are refused for lack of balance.
+
+### LeaveCredits
+
+| Column | Type | Null | Notes |
+| --- | --- | --- | --- |
+| `Id` | `uniqueidentifier` | no | PK |
+| `EmployeeId` | `uniqueidentifier` | no | |
+| `Year` | `int` | no | 2000 to 2100 (checked in code) |
+| `Month` | `int` | no | 1 to 12 |
+| `Grade` | `nvarchar(20)` | no | Grade at the time of the credit |
+| `Days` | `decimal(6,2)` | no | Rate applied |
+| `CreditedAt` | `datetime2` | no | UTC |
+
+Unique index `IX_LeaveCredits_EmployeeId_Year_Month` on `EmployeeId, Year, Month` makes the monthly
+credit idempotent: a second credit for the same month fails with a duplicate-key error, which
+`LeaveBalanceRepository.TrySaveCreditAsync` treats as "already credited".
+
 ## Consistency on writes
 
 - Attendance derives `IsAutoApproved` from Approved status and a null reviewer. Manual review
