@@ -1,0 +1,110 @@
+<h1>My leaves</h1>
+@if (!linked) {
+  <p class="panel">
+    Your login is not linked to an employee, so you have no leave balance or requests.
+  </p>
+} @else {
+  <section class="panel stats" aria-label="Leave balance">
+    @if (balance(); as b) {
+      <div>
+        <strong>{{ b.available | number: '1.0-2' }}</strong><span>days available</span>
+      </div>
+      <div>
+        <strong>{{ b.pendingDays }}</strong><span>days pending approval</span>
+      </div>
+      <div>
+        <strong>{{ b.requestable | number: '1.0-2' }}</strong><span>days you can request</span>
+      </div>
+      <div>
+        <strong>{{ b.creditedThisYear | number: '1.0-2' }}</strong><span
+          >credited in {{ b.year }}</span
+        >
+      </div>
+      <div>
+        <strong>{{ b.takenThisYear }}</strong><span>taken in {{ b.year }}</span>
+      </div>
+    } @else {
+      <p>{{ busy() ? 'Loading balance…' : 'No balance yet.' }}</p>
+    }
+  </section>
+
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <h2>{{ selected() ? 'Change leave request' : 'Request leave' }}</h2>
+    <fieldset [disabled]="busy()">
+      <label
+        >Leave type<select formControlName="leaveType">
+          @for (type of types; track type) {
+            <option [value]="type">{{ type }}</option>
+          }
+        </select></label
+      >
+      <label>From<input type="date" formControlName="startDate" (change)="startChanged()" /></label>
+      <label>To<input type="date" formControlName="endDate" [min]="value().startDate" /></label>
+      <label>Reason<input formControlName="reason" maxlength="500" placeholder="Optional" /></label>
+    </fieldset>
+    <p class="hint" aria-live="polite">
+      @if (value().startDate && value().endDate) {
+        {{ days() }} working {{ days() === 1 ? 'day' : 'days' }} (Monday to Friday)
+        @if (allowance() !== null && days() > allowance()!) {
+          · more than the {{ allowance() | number: '1.0-2' }} days you can request
+        }
+      } @else {
+        Choose the dates to see how many working days they contain.
+      }
+    </p>
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+    <button class="primary" [disabled]="busy()">
+      {{ selected() ? 'Save changes' : 'Submit request' }}
+    </button>
+    @if (selected()) {
+      <button type="button" [disabled]="busy()" (click)="edit(null)">Discard changes</button>
+    }
+  </form>
+
+  <div class="table">
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>From</th>
+          <th>To</th>
+          <th>Days</th>
+          <th>Reason</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.id) {
+          <tr>
+            <td>{{ row.leaveType }}</td>
+            <td>{{ row.startDate | date: 'EEE d MMM y' }}</td>
+            <td>{{ row.endDate | date: 'EEE d MMM y' }}</td>
+            <td>{{ row.days }}</td>
+            <td>{{ row.reason || '—' }}</td>
+            <td>
+              <app-leave-status [status]="row.status" />
+              @if (row.reviewComment) {
+                <small class="comment">{{ row.reviewComment }}</small>
+              }
+            </td>
+            <td>
+              @if (row.status === 'Pending') {
+                <button [disabled]="busy()" (click)="edit(row)">Edit</button
+                ><button class="danger" [disabled]="busy()" (click)="cancel(row)">Cancel</button>
+              } @else {
+                <span class="muted">{{ row.reviewedBy ? 'by ' + row.reviewedBy : '—' }}</span>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7">{{ busy() ? 'Loading…' : 'No leave requests yet.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
