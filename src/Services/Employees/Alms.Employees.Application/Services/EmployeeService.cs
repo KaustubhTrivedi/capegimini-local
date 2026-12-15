@@ -13,6 +13,12 @@ public sealed class EmployeeService(IRepository<Employee> repository) : IEmploye
         return items.Select(ToDto).ToList();
     }
 
+    public async Task<IReadOnlyList<EmployeeDto>> ListReportsAsync(Guid managerId, CancellationToken ct)
+    {
+        var items = await repository.ListAsync(e => e.ManagerId == managerId, ct);
+        return items.Select(ToDto).ToList();
+    }
+
     public async Task<EmployeeDto> GetAsync(Guid id, CancellationToken ct)
     {
         var entity = await repository.GetByIdAsync(id, ct)
