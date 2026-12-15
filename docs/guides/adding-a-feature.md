@@ -68,3 +68,16 @@ Run the [testing checklist](testing.md). Save the example, reload as the owner,
 read it as the manager and check the persisted text after restart. An old entry
 should still open for editing. Update the API and employee and manager guides
 when the feature ships.
+
+## A second example — public holidays in Leaves
+
+This proposed change affects stored balances and historical reports. Today [WorkingDays](../../src/Services/Leaves/Alms.Leaves.Domain/Entities/WorkingDays.cs) counts Monday through Friday. [LeaveRequest](../../src/Services/Leaves/Alms.Leaves.Domain/Entities/LeaveRequest.cs) stores the day count when an employee submits a request. [LeaveRequestService](../../src/Services/Leaves/Alms.Leaves.Application/Services/LeaveRequestService.cs) recalculates the portion inside a reporting period with `CountWithin`.
+
+Suppose a Friday-to-Monday request spans two months and Monday is a holiday. It should reserve one day, deduct one on approval, and contribute one day to the first month and zero to the second. Changing only the submission calculation would leave reports showing two days.
+
+1. Decide which calendar applies and what happens if an administrator adds a holiday after approval. To preserve past deductions, one option is to store the charged dates with each request. An alternative is to keep versioned calendars and record the version used. Existing requests need an explicit migration policy.
+2. Keep the calendar in Leaves. Add a unique constraint for each calendar and date. Load the relevant dates once in Application and pass them to the domain calculation. Keep database access outside the domain.
+3. Restrict changes to administrators in the API. Show the excluded dates and resulting charge in Angular. Recheck the charge on the server when saving.
+4. Test a weekend holiday, an all-holiday request, a month boundary and a calendar correction after approval. Compare the pending reservation, balance deduction and report totals for the same request.
+
+Record the chosen historical policy in an [ADR](../adr/README.md) before changing stored data.

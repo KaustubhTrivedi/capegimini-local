@@ -28,3 +28,7 @@ checks. If **Something went wrong** appears, record the message, select **Back h
 and check whether your change was saved before submitting it again. For a return to
 **Log in**, sign in again. For a permission error, ask an Admin to verify your role
 and reporting relationship. See [troubleshooting](../guides/troubleshooting.md).
+
+## Password changes
+
+For a linked employee login, ask an administrator to edit the existing employee in **Employees** and use **New password (optional)**. Leaving this field blank keeps the current password. Sign in again with the new password. Previously issued tokens remain valid until expiry.

@@ -74,3 +74,18 @@ and the returned skipped list. The job only handles the current UTC month.
 Another reviewer may have finished, or one step in a multi-service save may have
 succeeded. Record the route, time, response status and error detail for diagnosis.
 Remove credentials and personal information before sharing logs.
+
+## Build and mount failures
+
+**OrbStack cannot mount frontend/node_modules.** The workspace mounts the checkout first, then mounts a Linux volume inside it. If the nested mount point is missing, run `mkdir -p frontend/node_modules` from the host checkout and reopen the devcontainer. The [initialization command](../../.devcontainer/devcontainer.json) normally does this for you.
+
+**A parallel build reports a missing .nupkg.** Check that both cache mounts in the [.NET Dockerfile](../../docker/dotnet.Dockerfile) still use `sharing=locked`. The six image builds share a NuGet cache. Concurrent writes caused missing packages during the original build. Check the first restore error for network or version failures before diagnosing a cache problem.
+
+**MSB4025 or CS1504 on files that look intact.** Wait for checkout or editor writes to finish, then retry. To isolate host file sharing, run this from the repository root on the host. It tests a copy of the committed tree in a disposable container and leaves the working directory untouched.
+
+```bash
+git archive HEAD | docker run --rm -i mcr.microsoft.com/dotnet/sdk:10.0 \
+  sh -c 'mkdir /repo && cd /repo && tar -x && dotnet test Alms.slnx'
+```
+
+If only the mounted build fails, check `git status --short` first. The archive excludes local edits and untracked files. When the source is identical, investigate the mount and generated build files. If both builds fail, compare the earliest error in each log before changing Docker settings.

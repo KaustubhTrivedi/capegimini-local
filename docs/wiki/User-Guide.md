@@ -13,7 +13,7 @@ See the [Admin walkthrough](https://github.com/KaustubhTrivedi/capegimini-local/
 
 ## Employee
 
-In **Attendance → My attendance**, enter the project code, date and hours. Use one entry per project per day and keep the daily total at or below 24 hours. An edit runs the approval checks again, even after a manual review.
+In **Attendance → My attendance**, choose a project, then enter the date and hours. Use one entry per project per day and keep the daily total at or below 24 hours. An edit runs the approval checks again, even after a manual review.
 
 In **Leaves → My leaves**, check requestable days. Casual, Sick and Earned share a balance. Choose an inclusive range containing at least one weekday. Avoid overlap with pending or approved leave. You can edit or cancel while pending. Approval deducts the days and is final.
 
