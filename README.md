@@ -106,8 +106,69 @@ Migrations apply automatically on service start when `Database:MigrateOnStartup`
 ## Errors
 
 Services return RFC 7807 ProblemDetails with a user-friendly `detail`: 400 for broken business
-rules (`DomainException`), 404 for `NotFoundException`, 500 for anything else. The Angular error
-interceptor sends 5xx and network failures to the common error page (`/error`).
+rules (`DomainException`) and duplicate keys, 404 for `NotFoundException`, 503 "A dependent service
+is unavailable" when a call to another service fails (`HttpRequestException` or a Polly rejection
+from the resilience handler), 500 for anything else. The Angular error interceptor sends 5xx and
+network failures to the common error page (`/error`).
+
+## Tests
+
+```bash
+dotnet test Alms.slnx                 # tests/Alms.ServiceDefaults.Tests (service clients, 503 mapping)
+cd frontend && npx ng test --watch=false
+```
+
+## Service-to-service calls
+
+Services call each other with plain REST over the Docker network (no gRPC or broker). Put the
+interface in `Application/Interfaces/` and the typed client in `Infrastructure/Clients/`, then
+register it in the Infrastructure `DependencyInjection`:
+
+```csharp
+services.AddServiceClient<IProjectsClient, ProjectsClient>(configuration, "Projects");
+```
+
+`AddServiceClient<TInterface, TImplementation>(this IServiceCollection, IConfiguration, string serviceName)`
+(namespace `Alms.ServiceDefaults.Http`) returns the `IHttpClientBuilder` and sets up:
+
+- `BaseAddress` from `Services:<serviceName>`. Compose sets `Services__Identity|Employees|Projects|Attendance|Leaves`
+  to `http://<name>-api:8080` for every service; `appsettings.Development.json` uses
+  `http://localhost:5101`-`5105` for the devcontainer. Use relative paths such as
+  `api/projects/assignments?employeeId=...`.
+- The standard resilience handler (timeouts, circuit breaker, retries for GET/HEAD/OPTIONS only).
+- `ServiceAuthorizationHandler`: inside an HTTP request it forwards the caller's `Authorization`
+  header (the downstream service sees the same user and roles); inside an anonymous request it
+  sends none; with no HTTP request at all (background jobs) it sends a cached five-minute JWT with
+  role `System` (`sub` = `system:<assembly>`), signed with the shared key.
+
+Role `System` (`Alms.Auth.Roles.System`) is never assigned to a login. Endpoints that background
+jobs may call accept it:
+
+| Endpoint | Who may call |
+| --- | --- |
+| `GET /api/employees`, `GET /api/employees/{id}` | Any signed-in caller, including System |
+| `GET /api/employees/{id}/reports` | The employee themselves, Admin, System |
+| `GET /api/projects`, `GET /api/projects/{id}` | Any signed-in caller, including System |
+| `GET /api/projects/assignments?employeeId={id}`, `GET /api/projects/{id}/assignments` | Any signed-in caller, including System |
+
+`Alms.Auth` also provides `Roles.Admin|Manager|Employee|System|AdminOrSystem`, `AlmsClaims`
+(`sub`, `name`, `role`, `employeeId`) and `User.GetEmployeeId()` / `User.IsAdminOrSystem()`.
+
+## Frontend features
+
+Each feature lives in `frontend/src/app/features/<name>/` with:
+
+- `<name>.routes.ts` exporting `<name>Routes: Routes`, lazy-loaded by `app.routes.ts` under
+  `/<name>` for signed-in users (`/admin` additionally requires Admin);
+- `<name>.nav.ts` exporting `<name>Nav: NavItem[]` with `{ label, path, roles?, managerOnly? }`
+  (`core/nav.ts`). `app.nav.ts` combines them; the shell hides items whose `roles` exclude the
+  user or that are `managerOnly` while `Auth.isManager()` is false.
+
+`Auth` (`core/auth.ts`) exposes `user()`, `employeeId()`, `isManager()` (true when
+`GET /api/employees/{employeeId}/reports` returns rows; loaded after login and page refresh) and
+the guards `authenticated`, `adminOnly`, `hasRole(...roles)` and `managerOnly`.
+
+Module documentation: [Attendance](docs/attendance.md), [Leaves](docs/leaves.md).
 
 ## Configuration
 
@@ -129,9 +190,11 @@ the stack. The client stores the bearer token in localStorage. Tokens expire aft
 Logout clears the local session. Password changes, deletions and role changes do not revoke issued
 tokens, so sign in again to pick up a new role.
 
-Admins land on Employees and can manage logins, projects and project assignments. Managers and
+Admins land on `/admin/employees` and can manage logins, projects and project assignments, set each
+employee's manager and grade (the form offers G1-G5; grade stays a free string). Managers and
 Employees land on a home page and can read employees, projects and assignments. Attendance and
-leave workflows, including approvals and monthly leave credits, are still pending.
+leave workflows ([docs/attendance.md](docs/attendance.md), [docs/leaves.md](docs/leaves.md)),
+including approvals and monthly leave credits, are still pending.
 
 | Endpoint | Methods | Access |
 | --- | --- | --- |
@@ -140,12 +203,17 @@ leave workflows, including approvals and monthly leave credits, are still pendin
 | `/api/auth/users`, `/api/auth/users/{id}` | GET list or one, POST collection, PUT or DELETE one | Admin |
 | `/api/employees`, `/api/projects` | GET list, POST create | Signed-in reads, Admin writes |
 | `/api/employees/{id}`, `/api/projects/{id}` | GET, PUT, DELETE | Signed-in reads, Admin writes |
-| `/api/projects/{id}/assignments` | GET, POST with `employeeId` | Signed-in reads, Admin writes |
+| `/api/employees/me` | GET: the caller's employee from the `employeeId` claim, 404 if none | Signed-in users |
+| `/api/employees/{id}/reports` | GET: employees whose `managerId` is `id` | Own id; Admin and System any id |
+| `/api/projects/{id}/assignments` | GET, POST with `employeeId` (returns the assignment) | Signed-in reads, Admin writes |
 | `/api/projects/{id}/assignments/{employeeId}` | DELETE | Admin |
 | `/api/projects/assignments?employeeId={id}` | GET | Signed-in users |
 
-Login returns `accessToken`, `expiresAt` and `user`. Send `Authorization: Bearer <accessToken>` on
-protected requests. Create a login with `userName`, `email`, `role`, `password` and optional
+Login returns `accessToken`, `expiresAt` and `user` (`id`, `userName`, `email`, `role`,
+`employeeId`). The token carries `sub`, `name`, `role` and, for logins linked to an employee,
+`employeeId`. Assignment reads and writes return `{ projectId, projectCode, projectName, employeeId }`.
+An employee's `managerId` must be an existing employee other than themselves.
+Send `Authorization: Bearer <accessToken>` on protected requests. Create a login with `userName`, `email`, `role`, `password` and optional
 `employeeId`. Each employee can have one login. PUT replaces email, role and employee link,
 and accepts an optional password reset. Usernames are fixed.
 
