@@ -22,6 +22,7 @@ internal sealed class GlobalExceptionHandler(
             NotFoundException e => (StatusCodes.Status404NotFound, "Not found", e.Message),
             Microsoft.EntityFrameworkCore.DbUpdateException { InnerException: Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 } }
                 => (400, "Duplicate entry", "That code, email, username or assignment is already in use."),
+            ForbiddenException e => (StatusCodes.Status403Forbidden, "Forbidden", e.Message),
             DomainException e => (StatusCodes.Status400BadRequest, "Invalid request", e.Message),
             // A call to another ALMS service failed (unreachable, timed out, circuit open or non-success status).
             HttpRequestException or Polly.ExecutionRejectedException

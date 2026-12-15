@@ -1,5 +1,4 @@
 using Alms.Attendance.Application.DTOs;
-using Alms.Attendance.Application.Exceptions;
 using Alms.Attendance.Application.Services;
 using Alms.SharedKernel;
 

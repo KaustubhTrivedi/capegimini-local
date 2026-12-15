@@ -1,9 +1,9 @@
+using Alms.SharedKernel;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using Alms.Auth;
-using Alms.Leaves.Api;
 using Alms.Leaves.Api.Controllers;
 using Alms.Leaves.Application.DTOs;
 using Alms.Leaves.Application.Interfaces;
@@ -42,7 +42,7 @@ public sealed class LeavesApiTests : IAsyncLifetime
         // The fake clock goes to the services only: token validation keeps the real clock.
         builder.Services.AddScoped<ILeaveRequestService>(_ => f.Leaves);
         builder.Services.AddScoped<ILeaveCreditService>(_ => f.Credits);
-        builder.Services.AddControllers(o => o.Filters.Add<ForbiddenExceptionFilter>())
+        builder.Services.AddControllers()
             .AddApplicationPart(typeof(LeaveRequestsController).Assembly);
         app = builder.Build();
         app.MapServiceDefaults("leaves");

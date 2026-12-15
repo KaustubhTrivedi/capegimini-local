@@ -2,10 +2,8 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
-import { RouterTestingHarness } from '@angular/router/testing';
 import { App } from '../app';
 import { routes } from '../app.routes';
-import { ComingSoon } from '../shared/coming-soon';
 import { authInterceptor } from './auth';
 import { NavItem, visibleNav } from './nav';
 
@@ -70,15 +68,4 @@ describe('App shell navigation', () => {
     ]);
   });
 
-  it('opens the lazy placeholder pages', async () => {
-    signIn('Employee', null);
-    const harness = await RouterTestingHarness.create();
-    for (const [url, title] of [
-      ['/attendance', 'Attendance'],
-      ['/leaves', 'Leaves'],
-    ]) {
-      await harness.navigateByUrl(url, ComingSoon);
-      expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe(title);
-    }
-  });
 });

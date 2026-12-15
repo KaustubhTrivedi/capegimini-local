@@ -1,5 +1,4 @@
 using Alms.ServiceDefaults;
-using Alms.Leaves.Api;
 using Alms.Leaves.Application;
 using Alms.Leaves.Infrastructure;
 using Alms.Leaves.Infrastructure.Data;
@@ -9,7 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddControllers(options => options.Filters.Add<ForbiddenExceptionFilter>());
+builder.Services.AddControllers();
 
 var app = builder.Build();
 
