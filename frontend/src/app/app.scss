@@ -25,3 +25,7 @@ nav a {
   color: white;
   text-underline-offset: 4px;
 }
+nav a.active {
+  font-weight: 600;
+  text-decoration-thickness: 2px;
+}

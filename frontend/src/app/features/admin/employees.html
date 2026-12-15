@@ -6,7 +6,14 @@
     <label>First name<input formControlName="firstName" maxlength="100" /></label>
     <label>Last name<input formControlName="lastName" maxlength="100" /></label>
     <label>Email<input type="email" formControlName="email" maxlength="256" /></label>
-    <label>Grade<input formControlName="grade" maxlength="10" /></label>
+    <label
+      >Grade<select formControlName="grade">
+        <option value="">Choose a grade</option>
+        @for (grade of grades(); track grade) {
+          <option [value]="grade">{{ grade }}</option>
+        }
+      </select></label
+    >
     <label
       >Manager<select formControlName="managerId">
         <option value="">None</option>
@@ -56,6 +63,8 @@
         <th>Code</th>
         <th>Name</th>
         <th>Email</th>
+        <th>Grade</th>
+        <th>Manager</th>
         <th>Role</th>
         <th>Actions</th>
       </tr>
@@ -66,6 +75,8 @@
           <td>{{ row.employeeCode }}</td>
           <td>{{ row.firstName }} {{ row.lastName }}</td>
           <td>{{ row.email }}</td>
+          <td>{{ row.grade }}</td>
+          <td>{{ managerName(row.managerId) }}</td>
           <td>{{ account(row.id)?.role ?? 'No login' }}</td>
           <td>
             <button [disabled]="busy()" (click)="edit(row)">Edit</button
@@ -74,7 +85,7 @@
         </tr>
       } @empty {
         <tr>
-          <td colspan="5">{{ busy() ? 'Loading…' : 'No employees yet.' }}</td>
+          <td colspan="7">{{ busy() ? 'Loading…' : 'No employees yet.' }}</td>
         </tr>
       }
     </tbody>

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { detail } from '../core/auth';
+import { detail } from '../../core/auth';
 
 export interface Employee {
   id: string;

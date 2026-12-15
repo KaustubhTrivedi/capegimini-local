@@ -1,12 +1,10 @@
 <header class="topbar">
   <a routerLink="/" class="brand">Attendance &amp; Leave Management</a>
   <nav>
-    @if (auth.admin()) {
-      <a routerLink="/employees">Employees</a>
-      <a routerLink="/projects">Projects</a>
-      <a routerLink="/assignments">Assignments</a>
+    @for (item of nav(); track item.path) {
+      <a [routerLink]="item.path" routerLinkActive="active">{{ item.label }}</a>
     }
-    <a routerLink="/status">Status</a>
+    <a routerLink="/status" routerLinkActive="active">Status</a>
     @if (auth.user(); as user) {
       <span>{{ user.userName }} · {{ user.role }}</span>
       <button (click)="auth.logout()">Log out</button>

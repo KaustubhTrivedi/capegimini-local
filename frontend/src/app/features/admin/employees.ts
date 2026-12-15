@@ -1,8 +1,11 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { User } from '../core/auth';
+import { User } from '../../core/auth';
 import { AdminPage, Assignment, Employee, employees, users, projects } from './admin';
+
+/** Grades used for monthly leave credit. Grade stays a free string; older records keep their value. */
+export const GRADES = ['G1', 'G2', 'G3', 'G4', 'G5'];
 
 @Component({ imports: [ReactiveFormsModule], templateUrl: './employees.html' })
 export class Employees extends AdminPage {
@@ -10,6 +13,10 @@ export class Employees extends AdminPage {
   accounts = signal<User[]>([]);
   selected = signal<Employee | null>(null);
   warning = signal('');
+  grades = computed(() => {
+    const current = this.selected()?.grade;
+    return current && !GRADES.includes(current) ? [...GRADES, current] : GRADES;
+  });
   form = inject(FormBuilder).nonNullable.group({
     employeeCode: ['', Validators.required],
     firstName: ['', Validators.required],
@@ -32,6 +39,10 @@ export class Employees extends AdminPage {
     ]);
     this.rows.set(people);
     this.accounts.set(accounts);
+  }
+  managerName(id: string | null) {
+    const manager = id ? this.rows().find((r) => r.id === id) : undefined;
+    return manager ? manager.firstName + ' ' + manager.lastName : '—';
   }
   account(id?: string) {
     return this.accounts().find((u) => u.employeeId === id);

@@ -6,7 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../app.routes';
 import { Auth, authInterceptor } from './auth';
 import { Login, Home } from '../pages/login';
-import { Employees } from '../pages/employees';
+import { Employees } from '../features/admin/employees';
 
 const session = {
   accessToken: 'example',
@@ -56,6 +56,20 @@ describe('Authentication and route guards', () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/projects', Home);
     expect(TestBed.inject(Router).url).toBe('/');
+  });
+  it('loads manager status for a login linked to an employee', async () => {
+    localStorage.setItem(
+      'alms.session',
+      JSON.stringify({ ...session, user: { role: 'Employee', employeeId: 'e1' } }),
+    );
+    const auth = TestBed.inject(Auth);
+    expect(auth.employeeId()).toBe('e1');
+    TestBed.tick();
+    const req = http.expectOne('/api/employees/e1/reports');
+    expect(req.request.headers.get('Authorization')).toBe('Bearer example');
+    req.flush([{ id: 'report' }]);
+    expect(await auth.managerStatus()).toBe(true);
+    expect(auth.isManager()).toBe(true);
   });
   it('discards an expired session', () => {
     localStorage.setItem('alms.session', JSON.stringify({ ...session, expiresAt: '2000-01-01' }));
