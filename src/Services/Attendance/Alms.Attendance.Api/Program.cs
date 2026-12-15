@@ -1,4 +1,5 @@
 using Alms.ServiceDefaults;
+using Alms.Attendance.Api;
 using Alms.Attendance.Application;
 using Alms.Attendance.Infrastructure;
 using Alms.Attendance.Infrastructure.Data;
@@ -8,7 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddControllers();
+builder.Services.AddControllers(options => options.Filters.Add<ForbiddenExceptionFilter>());
 
 var app = builder.Build();
 

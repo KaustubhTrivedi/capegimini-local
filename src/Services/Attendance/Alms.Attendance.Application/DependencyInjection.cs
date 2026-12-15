@@ -1,6 +1,7 @@
 using Alms.Attendance.Application.Interfaces;
 using Alms.Attendance.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Alms.Attendance.Application;
 
@@ -8,7 +9,9 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
-        services.AddScoped<IAttendanceEntryService, AttendanceEntryService>();
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddScoped<IAutoApprovalPolicy, AutoApprovalPolicy>();
+        services.AddScoped<IAttendanceService, AttendanceService>();
         return services;
     }
 }
