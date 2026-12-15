@@ -11,13 +11,14 @@ internal sealed class AssignmentRepository(ProjectsDbContext db) : IAssignmentRe
     public async Task<IReadOnlyList<AssignmentDto>> ListAsync(Guid? projectId, Guid? employeeId, CancellationToken ct)
     {
         var query = db.Assignments.AsNoTracking();
-        if (projectId is { } p) query = query.Where(a => a.ProjectId == p);
-        if (employeeId is { } e) query = query.Where(a => a.EmployeeId == e);
-        return await query
-            .Join(db.Projects, a => a.ProjectId, p => p.Id,
-                (a, p) => new AssignmentDto(p.Id, p.Code, p.Name, a.EmployeeId))
-            .OrderBy(x => x.ProjectCode)
-            .ToListAsync(ct);
+        if (projectId is { } pid) query = query.Where(a => a.ProjectId == pid);
+        if (employeeId is { } eid) query = query.Where(a => a.EmployeeId == eid);
+        return await (
+            from a in query
+            join p in db.Projects on a.ProjectId equals p.Id
+            orderby p.Code
+            select new AssignmentDto(p.Id, p.Code, p.Name, a.EmployeeId)
+        ).ToListAsync(ct);
     }
 
     public Task<ProjectAssignment?> FindAsync(Guid projectId, Guid employeeId, CancellationToken ct)
